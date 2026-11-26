@@ -53,6 +53,38 @@ public class Licencia {
     @Column(name = "estado", nullable = false, length = 12)
     private EstadoLicencia estado = EstadoLicencia.VIGENTE;
 
+    /**
+     * Crea una licencia anual (RF08, RF09 y RF10): termina un anio despues del inicio
+     * y su monto es el precio anual del producto.
+     *
+     * @param cliente cliente que contrata
+     * @param producto producto contratado
+     * @param inicio fecha de inicio de la vigencia
+     * @return licencia nueva en estado VIGENTE
+     */
+    public static Licencia anual(Cliente cliente, Producto producto, LocalDate inicio) {
+        Licencia l = new Licencia();
+        l.cliente = cliente;
+        l.producto = producto;
+        l.fechaInicio = inicio;
+        l.fechaFin = inicio.plusYears(1);
+        l.montoContrato = producto.getPrecioAnual();
+        l.estado = EstadoLicencia.VIGENTE;
+        return l;
+    }
+
+    /**
+     * Anula la licencia (RF16).
+     *
+     * @throws IllegalStateException si la licencia no esta vigente
+     */
+    public void anular() {
+        if (estado != EstadoLicencia.VIGENTE) {
+            throw new IllegalStateException("Solo se puede anular una licencia vigente");
+        }
+        estado = EstadoLicencia.ANULADA;
+    }
+
     public Integer getId() { return id; }
     public void setId(Integer id) { this.id = id; }
 
