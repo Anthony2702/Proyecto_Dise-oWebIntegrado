@@ -5,9 +5,11 @@
 USE autodev_db;
 
 -- Usuarios del portal
+-- Las claves se guardan como resumen BCrypt (costo 10), nunca en texto plano.
+-- Claves de prueba: admin@autodev.pe / admin123  -  ventas@autodev.pe / ventas123
 INSERT INTO usuario (nombres, correo, clave, rol, estado, fecha_registro) VALUES
-('Anthony Flores',  'admin@autodev.pe',   'admin123', 'ADMINISTRADOR', 'A', '2026-01-15'),
-('Lucia Ramirez',   'ventas@autodev.pe',  'ventas123','VENDEDOR',      'A', '2026-03-02');
+('Anthony Flores',  'admin@autodev.pe',   '$2a$10$edQcqV1vkz4hTCh9i7sP6eMZPp.SQHGDgShpMhPTwcKtPY5Grkc9G', 'ADMINISTRADOR', 'A', '2026-01-15'),
+('Lucia Ramirez',   'ventas@autodev.pe',  '$2a$10$eHKLfcyRWdCLxu5QdMwpguWoQPPZ5ahcqjNibZpvb0.aO189/6/Dy', 'VENDEDOR',      'A', '2026-03-02');
 
 -- Catalogo de productos AUTODEV
 INSERT INTO producto (codigo, nombre, descripcion, precio_anual, estado) VALUES
@@ -17,13 +19,13 @@ INSERT INTO producto (codigo, nombre, descripcion, precio_anual, estado) VALUES
 ('AUTOVALIDADOR', 'AutoValidador', 'Validacion masiva de comprobantes de pago, numeros de RUC y tipo de cambio', 850.00, 'A'),
 ('AUTOBUZON',     'AutoBuzon',     'Gestion centralizada del buzon electronico de SUNAT y SUNAFIL', 1100.00, 'A');
 
--- Clientes
+-- Clientes (RUC de prueba con digito verificador valido)
 INSERT INTO cliente (ruc, razon_social, contacto, correo, telefono, fecha_registro, estado) VALUES
-('20512345678', 'Estudio Contable Perez SAC',        'Marco Perez',    'mperez@ecperez.pe',      '958471203', '2026-02-10', 'A'),
-('20604827391', 'Consultora Tributaria Andina EIRL', 'Rosa Quispe',    'rquispe@ctandina.pe',    '947118250', '2026-03-05', 'A'),
-('20487213904', 'Corporacion Logistica del Sur SAC', 'Julio Mamani',   'jmamani@clsur.com.pe',   '981205774', '2026-04-18', 'A'),
-('10428917355', 'Contadores Asociados Arequipa',     'Elena Ticona',   'eticona@caqp.pe',        '953662418', '2026-05-22', 'A'),
-('20539104772', 'Transportes Vega Hermanos SAC',     'Diego Vega',     'dvega@tvega.com.pe',     '964330871', '2026-06-30', 'A');
+('20512345671', 'Estudio Contable Perez SAC',        'Marco Perez',    'mperez@ecperez.pe',      '958471203', '2026-02-10', 'A'),
+('20604827397', 'Consultora Tributaria Andina EIRL', 'Rosa Quispe',    'rquispe@ctandina.pe',    '947118250', '2026-03-05', 'A'),
+('20487213901', 'Corporacion Logistica del Sur SAC', 'Julio Mamani',   'jmamani@clsur.com.pe',   '981205774', '2026-04-18', 'A'),
+('10428917354', 'Contadores Asociados Arequipa',     'Elena Ticona',   'eticona@caqp.pe',        '953662418', '2026-05-22', 'A'),
+('20539104773', 'Transportes Vega Hermanos SAC',     'Diego Vega',     'dvega@tvega.com.pe',     '964330871', '2026-06-30', 'A');
 
 -- Licencias contratadas (venta anual)
 INSERT INTO licencia (id_cliente, id_producto, fecha_inicio, fecha_fin, monto_contrato, estado) VALUES
