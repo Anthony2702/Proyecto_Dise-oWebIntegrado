@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Unidad de persistencia del portal AUTODEV (Jakarta Persistence 3.1 + Hibernate 6).
+    La URL, el usuario, la clave y el tamano del pool NO se escriben aqui:
+    los agrega FabricaEntityManager desde autodev.properties (configuracion externa).
+-->
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence
+                                 https://jakarta.ee/xml/ns/persistence/persistence_3_1.xsd"
+             version="3.1">
+
+    <persistence-unit name="autodevPU" transaction-type="RESOURCE_LOCAL">
+        <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+
+        <class>pe.utp.autodev.entidad.Usuario</class>
+        <class>pe.utp.autodev.entidad.Cliente</class>
+        <class>pe.utp.autodev.entidad.Producto</class>
+        <class>pe.utp.autodev.entidad.Licencia</class>
+        <class>pe.utp.autodev.entidad.Pago</class>
+        <class>pe.utp.autodev.entidad.EstadoRegistroConverter</class>
+        <exclude-unlisted-classes>true</exclude-unlisted-classes>
+
+        <properties>
+            <property name="jakarta.persistence.jdbc.driver" value="com.mysql.cj.jdbc.Driver"/>
+
+            <!-- Pool de conexiones HikariCP -->
+            <property name="hibernate.connection.provider_class"
+                      value="org.hibernate.hikaricp.internal.HikariCPConnectionProvider"/>
+            <property name="hibernate.hikari.poolName" value="autodev-pool"/>
+            <property name="hibernate.hikari.connectionTimeout" value="20000"/>
+            <property name="hibernate.hikari.idleTimeout" value="300000"/>
+
+            <!-- El esquema lo crean los scripts SQL; Hibernate solo verifica que coincida -->
+            <property name="hibernate.hbm2ddl.auto" value="validate"/>
+
+            <property name="hibernate.show_sql" value="false"/>
+            <property name="hibernate.format_sql" value="true"/>
+            <property name="hibernate.jdbc.batch_size" value="20"/>
+        </properties>
+    </persistence-unit>
+</persistence>
