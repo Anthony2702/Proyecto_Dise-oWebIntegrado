@@ -102,3 +102,4 @@ CREATE TABLE pago (
 CREATE INDEX ix_licencia_fecha_fin ON licencia(fecha_fin);
 CREATE INDEX ix_licencia_cliente   ON licencia(id_cliente);
 CREATE INDEX ix_pago_licencia      ON pago(id_licencia);
+CREATE INDEX ix_licencia_estado_fin ON licencia(estado, fecha_fin);

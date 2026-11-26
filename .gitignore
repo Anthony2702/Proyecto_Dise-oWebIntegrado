@@ -16,3 +16,5 @@ nbdist/
 .DS_Store
 CLAUDE.md
 docs/
+basedatos/backups/
+logs/
