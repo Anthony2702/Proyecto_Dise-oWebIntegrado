@@ -24,6 +24,7 @@ public class LicenciaDTO implements Serializable {
     private BigDecimal montoContrato;
     private EstadoLicencia estado;
     private Long diasRestantes;
+    private NivelAlerta nivelAlerta;
 
     /** Constructor vacio requerido por JSF y JSON-B. */
     public LicenciaDTO() {
@@ -67,6 +68,27 @@ public class LicenciaDTO implements Serializable {
         return this;
     }
 
+    /**
+     * Calcula los dias restantes y el nivel de alerta (RF12 y RF13).
+     *
+     * @param hoy fecha de referencia
+     * @param diasCriticos plazo en dias para considerar la licencia critica
+     * @return este mismo objeto, para encadenar
+     */
+    public LicenciaDTO evaluar(LocalDate hoy, int diasCriticos) {
+        calcularDiasRestantes(hoy);
+        if (estado == EstadoLicencia.ANULADA) {
+            nivelAlerta = NivelAlerta.ANULADA;
+        } else if (estado == EstadoLicencia.VENCIDA || diasRestantes < 0) {
+            nivelAlerta = NivelAlerta.VENCIDA;
+        } else if (diasRestantes <= diasCriticos) {
+            nivelAlerta = NivelAlerta.CRITICA;
+        } else {
+            nivelAlerta = NivelAlerta.NORMAL;
+        }
+        return this;
+    }
+
     public Integer getId() { return id; }
     public void setId(Integer id) { this.id = id; }
 
@@ -96,4 +118,7 @@ public class LicenciaDTO implements Serializable {
 
     public Long getDiasRestantes() { return diasRestantes; }
     public void setDiasRestantes(Long diasRestantes) { this.diasRestantes = diasRestantes; }
+
+    public NivelAlerta getNivelAlerta() { return nivelAlerta; }
+    public void setNivelAlerta(NivelAlerta nivelAlerta) { this.nivelAlerta = nivelAlerta; }
 }
