@@ -18,7 +18,7 @@ import pe.utp.autodev.util.Textos;
 import pe.utp.autodev.util.ValidadorRuc;
 
 /**
- * Fachada de clientes (patron Facade): registrar, editar y listar (RF05, RF06, RF07 y RF15).
+ * Fachada de clientes (patron Facade): registrar, editar (total o parcial) y listar (RF05, RF06, RF07 y RF15).
  * La vista solo llama a esta clase; aqui estan las validaciones y el uso del DAO.
  */
 @ApplicationScoped
@@ -74,6 +74,32 @@ public class ClienteFacade {
         clienteDAO.actualizar(c);
         LOG.info("Cliente actualizado: {}", c.getId());
         return ClienteDTO.desde(c);
+    }
+
+    /**
+     * Actualizacion parcial (PATCH de la API): solo cambia los campos que vienen con valor;
+     * los demas se quedan como estan. Luego aplica las mismas validaciones que actualizar.
+     *
+     * @param id cliente a modificar
+     * @param cambios campos nuevos (los vacios no se tocan)
+     * @return cliente actualizado
+     * @throws NegocioException si el cliente no existe o un dato no es valido
+     */
+    public ClienteDTO actualizarParcial(Integer id, ClienteDTO cambios) {
+        ClienteDTO actual = buscar(id);
+        if (cambios.getRazonSocial() != null) {
+            actual.setRazonSocial(cambios.getRazonSocial());
+        }
+        if (cambios.getContacto() != null) {
+            actual.setContacto(cambios.getContacto());
+        }
+        if (cambios.getCorreo() != null) {
+            actual.setCorreo(cambios.getCorreo());
+        }
+        if (cambios.getTelefono() != null) {
+            actual.setTelefono(cambios.getTelefono());
+        }
+        return actualizar(actual);
     }
 
     /** @return todos los clientes ordenados por id (RF07) */

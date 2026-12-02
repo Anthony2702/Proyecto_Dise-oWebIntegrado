@@ -1,6 +1,7 @@
 package pe.utp.autodev.rest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -8,7 +9,6 @@ import static org.mockito.Mockito.when;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriBuilder;
 import jakarta.ws.rs.core.UriInfo;
-import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -52,6 +52,7 @@ class ClienteRecursoTest {
         Response r = recurso.buscar(99);
 
         assertEquals(404, r.getStatus());
+        assertEquals("application/problem+json", r.getMediaType().toString());
     }
 
     @Test
@@ -71,6 +72,24 @@ class ClienteRecursoTest {
         Response r = new ErrorNegocioMapper().toResponse(new NegocioException("El RUC ya está registrado."));
 
         assertEquals(400, r.getStatus());
-        assertEquals(Map.of("mensaje", "El RUC ya está registrado."), r.getEntity());
+        ErrorApi error = (ErrorApi) r.getEntity();
+        assertEquals(400, error.getStatus());
+        assertEquals("Bad Request", error.getTitle());
+        assertEquals("El RUC ya está registrado.", error.getDetail());
+    }
+
+    @Test
+    void patchLlamaALaActualizacionParcialConElIdDeLaUrl() {
+        ClienteDTO cambios = new ClienteDTO();
+        cambios.setTelefono("987654321");
+
+        recurso.modificar(7, cambios);
+
+        verify(clienteFacade).actualizarParcial(7, cambios);
+    }
+
+    @Test
+    void sinJsonEnElCuerpoSeRechazaConUnErrorDeNegocio() {
+        assertThrows(NegocioException.class, () -> recurso.registrar(null, uriInfo));
     }
 }
