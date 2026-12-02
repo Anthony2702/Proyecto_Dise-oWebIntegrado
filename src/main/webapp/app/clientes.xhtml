@@ -21,6 +21,8 @@
                     <b:inputText id="contacto" value="#{clienteBean.nuevo.contacto}" label="#{msg['cliente.contacto']}"
                                  col-md="4" required="true" requiredMessage="Ingrese el contacto." maxlength="80"/>
                 </b:row>
+                <!-- Aqui jQuery muestra si el RUC es valido y si ya existe (ver js/clientes.js) -->
+                <p id="avisoRuc" class="aviso-ruc"></p>
                 <b:row>
                     <b:inputText id="correo" type="email" value="#{clienteBean.nuevo.correo}"
                                  label="#{msg['cliente.correo']}" col-md="5" required="true"
@@ -79,5 +81,6 @@
                 </b:dataTable>
             </b:panel>
         </h:form>
+        <h:outputScript library="autodev" name="js/clientes.js" target="body"/>
     </ui:define>
 </ui:composition>

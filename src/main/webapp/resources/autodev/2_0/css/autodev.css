@@ -105,3 +105,10 @@ body.fondo-acceso {
 /* --- Pagina de diagnostico (JSP) --- */
 .tabla-diagnostico { width: 100%; margin-bottom: 16px; }
 .tabla-diagnostico th, .tabla-diagnostico td { padding: 6px 4px; border-bottom: 1px solid var(--borde); text-align: left; }
+
+/* --- Validacion del RUC y agenda (jQuery) --- */
+.aviso-ruc { min-height: 18px; margin: -6px 0 8px; font-size: 13px; }
+.texto-ok { color: #1b7f4d; }
+.texto-error { color: var(--rojo); }
+.tabla-scroll { overflow-x: auto; }
+#lstRenovar .list-group-item { font-size: 13px; }

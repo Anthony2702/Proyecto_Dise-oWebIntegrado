@@ -10,18 +10,21 @@ import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 
 /**
- * Impide el acceso a las paginas internas ({@code /app/*}) sin una sesion activa (RF02).
+ * Filtro de seguridad (RF02): nadie entra a las paginas internas (/app/*) ni a la
+ * API REST (/api/*) sin haber iniciado sesion.
  *
- * <p>Si la peticion es Ajax de JSF responde con una redireccion parcial para que el
- * navegador vaya a la pantalla de acceso. Ademas evita que el navegador guarde en cache
- * las paginas internas, asi el boton Atras no muestra datos despues de cerrar sesion.</p>
+ * - Pagina normal sin sesion: redirige al login.
+ * - Peticion Ajax de JSF sin sesion: le dice al navegador que vaya al login.
+ * - API REST sin sesion: responde 401 con un mensaje en JSON.
+ * Ademas pide al navegador no guardar copia de las paginas internas, para que el boton
+ * "Atras" no muestre datos despues de cerrar sesion.
  */
-@WebFilter(urlPatterns = "/app/*")
+@WebFilter(urlPatterns = {"/app/*", "/api/*"})
 public class FiltroAutenticacion extends HttpFilter {
 
     private static final long serialVersionUID = 1L;
 
-    /** Nombre del atributo de sesion con el usuario autenticado. */
+    /** Nombre del atributo de sesion donde se guarda el usuario que ingreso. */
     public static final String ATRIBUTO_USUARIO = "usuarioSesion";
 
     @Override
@@ -33,12 +36,16 @@ public class FiltroAutenticacion extends HttpFilter {
 
         if (!autenticado) {
             String login = req.getContextPath() + "/login.xhtml";
-            if ("partial/ajax".equals(req.getHeader("Faces-Request"))) {
+            String ruta = req.getRequestURI().substring(req.getContextPath().length());
+            res.setCharacterEncoding("UTF-8");
+            if (ruta.startsWith("/api/")) {
+                res.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                res.setContentType("application/json");
+                res.getWriter().write("{\"mensaje\":\"Debe iniciar sesión.\"}");
+            } else if ("partial/ajax".equals(req.getHeader("Faces-Request"))) {
                 res.setContentType("text/xml");
-                res.setCharacterEncoding("UTF-8");
-                res.getWriter().printf(
-                        "<?xml version=\"1.0\" encoding=\"UTF-8\"?><partial-response><redirect url=\"%s\"/></partial-response>",
-                        login);
+                res.getWriter().printf("<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+                        + "<partial-response><redirect url=\"%s\"/></partial-response>", login);
             } else {
                 res.sendRedirect(login);
             }
@@ -47,7 +54,6 @@ public class FiltroAutenticacion extends HttpFilter {
 
         res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
         res.setHeader("Pragma", "no-cache");
-        res.setDateHeader("Expires", 0);
         chain.doFilter(req, res);
     }
 }

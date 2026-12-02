@@ -124,4 +124,14 @@ class ClienteFacadeTest {
         assertEquals("911222333", resultado.getTelefono());
         verify(clienteDAO).actualizar(existente);
     }
+
+    @Test
+    void laRevisionDelRucDiceSiEstaDisponible() {
+        when(clienteDAO.existeRuc("20512345678")).thenReturn(true);
+        when(clienteDAO.existeRuc("20611122233")).thenReturn(false);
+
+        assertTrue(facade.revisarRuc("123").contains("11 dígitos"));
+        assertTrue(facade.revisarRuc("20512345678").contains("ya está registrado"));
+        assertNull(facade.revisarRuc("20611122233"));
+    }
 }
