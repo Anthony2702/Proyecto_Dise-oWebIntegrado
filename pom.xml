@@ -49,6 +49,10 @@
         <slf4j.version>2.0.20</slf4j.version>
         <logback.version>1.5.38</logback.version>
 
+        <!-- Despliegue con Cargo: carpeta de Tomcat (CATALINA_HOME) y puerto -->
+        <tomcat.home>${env.CATALINA_HOME}</tomcat.home>
+        <tomcat.puerto>8080</tomcat.puerto>
+
         <!-- Pruebas -->
         <junit.version>5.14.4</junit.version>
         <mockito.version>5.24.0</mockito.version>
@@ -253,6 +257,56 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-war-plugin</artifactId>
                 <version>3.5.1</version>
+            </plugin>
+
+            <!-- Despliegue con Maven en un Tomcat 10.1 instalado:
+                 mvn clean package cargo:run -Dtomcat.home=RUTA_DE_TOMCAT
+                 Maven arranca Tomcat con el WAR en http://localhost:8080/autodev-portal/
+                 (Ctrl+C para detenerlo). -->
+            <plugin>
+                <groupId>org.codehaus.cargo</groupId>
+                <artifactId>cargo-maven3-plugin</artifactId>
+                <version>1.10.30</version>
+                <configuration>
+                    <container>
+                        <containerId>tomcat10x</containerId>
+                        <type>installed</type>
+                        <home>${tomcat.home}</home>
+                    </container>
+                    <configuration>
+                        <type>standalone</type>
+                        <home>${project.build.directory}/tomcat-cargo</home>
+                        <properties>
+                            <cargo.servlet.port>${tomcat.puerto}</cargo.servlet.port>
+                        </properties>
+                    </configuration>
+                    <deployables>
+                        <deployable>
+                            <groupId>${project.groupId}</groupId>
+                            <artifactId>${project.artifactId}</artifactId>
+                            <type>war</type>
+                            <properties>
+                                <context>/autodev-portal</context>
+                            </properties>
+                        </deployable>
+                    </deployables>
+                </configuration>
+            </plugin>
+
+            <!-- Documentacion del codigo: mvn javadoc:javadoc (queda en target/reports/apidocs) -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <version>3.12.0</version>
+                <configuration>
+                    <encoding>UTF-8</encoding>
+                    <docencoding>UTF-8</docencoding>
+                    <charset>UTF-8</charset>
+                    <doclint>none</doclint>
+                    <windowtitle>Portal AUTODEV - Documentacion del codigo</windowtitle>
+                    <doctitle>Portal de Gestion de Clientes y Licencias - AUTODEV</doctitle>
+                    <show>private</show>
+                </configuration>
             </plugin>
         </plugins>
     </build>

@@ -1,82 +1,129 @@
-# Portal de Gestion de Clientes y Licencias - AUTODEV
+# Portal de Gestión de Clientes y Licencias – AUTODEV
 
-Aplicacion web Java EE desarrollada para el curso Desarrollo Web Integrado (UTP).
-Permite registrar clientes, asignar licencias anuales de los productos de AUTODEV
-y controlar los vencimientos proximos.
+Aplicación web Jakarta EE para el curso **Desarrollo Web Integrado** (UTP).
+Permite:
+- Registrar los clientes de AUTODEV.
+- Asignarles licencias anuales de sus productos.
+- Controlar los vencimientos.
+- Exportar reportes a Excel.
 
-- Alumno: Anthony Flores - U24221515
-- Curso: Desarrollo Web Integrado (1000005154)
-- Evaluacion: Avance de Proyecto Final 1
+- **Alumno:** Anthony Flores – U24221515
+- **Curso:** Desarrollo Web Integrado (sección 20061)
+- **Versión:** 2.0 (Proyecto Final)
 
-## Requisitos
+## Tecnologías
 
-| Componente | Version |
+| Capa | Tecnología |
 |---|---|
-| JDK | 21 |
-| Apache Maven | 3.9+ |
-| Apache Tomcat | 10.1 |
-| MySQL | 8.0 o superior |
+| Vista | JSF 4.0 (Mojarra), Facelets, BootsFaces 2.0, Ajax, jQuery |
+| Controlador | Managed Beans con CDI (Weld), API REST con Jersey (JAX-RS) |
+| Negocio | Patrón Facade, DTO, validaciones con Guava y Apache Commons |
+| Persistencia | JPA 3.1 con Hibernate 6, pool HikariCP, patrón DAO, MySQL |
+| Reportes | Apache POI (Excel) |
+| Registro | SLF4J + Logback |
+| Seguridad | BCrypt, filtro de sesión, protección CSRF, cabeceras de seguridad |
+| Pruebas | JUnit 5, Mockito, H2 en memoria (TDD) |
+| Servidor | Apache Tomcat 10.1, JDK 21, Maven |
 
-## Base de datos
-
-Ejecutar los scripts en orden desde la carpeta `basedatos`:
-
-```
-mysql -u root -p < basedatos/01_esquema.sql
-mysql -u root -p < basedatos/02_datos.sql
-```
-
-Esto crea el esquema `autodev_db` con las tablas `usuario`, `cliente`, `producto`,
-`licencia` y `pago`, junto con datos de prueba.
-
-## Configuracion de la conexion
-
-Los parametros JDBC estan en `src/main/java/pe/utp/autodev/conexion/ConexionBD.java`.
-Ajustar usuario y clave segun la instalacion local de MySQL.
-
-## Compilacion y despliegue
+## Arquitectura (MVC por capas)
 
 ```
-mvn clean package
+Vista (.xhtml + BootsFaces)  →  Managed Bean (@Named)  →  Facade  →  DAO  →  JPA/Hibernate  →  MySQL
+jQuery (agenda.js)           →  Recurso REST (/api)    ↗
 ```
-
-Copiar `target/autodev-portal.war` a la carpeta `webapps` de Tomcat y arrancar el servidor.
-
-Aplicacion disponible en: `http://localhost:8080/autodev-portal/`
-
-## Credenciales de acceso
-
-| Correo | Clave | Rol |
-|---|---|---|
-| admin@autodev.pe | admin123 | Administrador |
-| ventas@autodev.pe | ventas123 | Vendedor |
-
-## Pantallas
-
-| Vista | Ruta | Descripcion |
-|---|---|---|
-| Acceso | `login.jsp` | Autenticacion contra la tabla `usuario` |
-| Panel | `DashboardServlet` | Indicadores de clientes, licencias y recaudacion |
-| Clientes | `ClienteServlet` | Registro y listado de la cartera |
-| Licencias | `LicenciaServlet` | Asignacion de licencias anuales por producto |
-| Vencimientos | `VencimientoServlet` | Consulta de licencias proximas a vencer |
-| Test JDBC | `testConexion.jsp` | Verificacion de la conexion con MySQL |
 
 ## Estructura
 
 ```
 src/main/java/pe/utp/autodev/
-    conexion/      ConexionBD.java
-    modelo/        Usuario, Cliente, Producto, Licencia
-    controlador/   Login, Logout, Dashboard, Cliente, Licencia, Vencimiento
+    bean/          Managed Beans de las pantallas (controladores JSF)
+    rest/          API REST: ClienteRecurso, LicenciaRecurso y manejo de errores
+    controlador/   Servlet Ajax que valida el RUC
+    fachada/       Reglas de negocio (patrón Facade)
+    dao/, dao/jpa/ Acceso a datos (patrón DAO) con JPA
+    dto/           Objetos de transferencia de datos (patrón DTO)
+    entidad/       Entidades JPA: Usuario, Cliente, Producto, Licencia, Pago
+    persistencia/  Fábrica del EntityManager
+    reporte/       Reportes Excel con Apache POI
+    seguridad/     Filtros de sesión, CSRF y cabeceras
+    tarea/         Tarea diaria que marca las licencias vencidas
+    config/, util/ Configuración externa, claves BCrypt, validación de RUC
 src/main/webapp/
-    partials/      header.jsp, footer.jsp
-    css/           estilos.css
-    *.jsp          vistas de la aplicacion
-basedatos/         scripts SQL
+    login.xhtml, app/*.xhtml   Pantallas (panel, clientes, licencias, vencimientos, agenda)
+    app/diagnostico.jsp        Página JSP con JSTL (solo administrador)
+    WEB-INF/plantillas/        Plantilla Facelets
+basedatos/      Scripts SQL, respaldo y restauración (.sh y .bat)
+config/         Ejemplo de configuración externa
+despliegue/     Scripts de despliegue y PLAN_DESPLIEGUE.md
+pruebas/        Pruebas de seguridad y su reporte
 ```
 
-## Tecnologias
+## Instalación rápida
 
-HTML5, CSS3, JavaServer Pages, Servlets, JDBC con MySQL Connector/J,
-empaquetado con Maven sobre Apache Tomcat.
+1. **Base de datos:**
+   ```bash
+   mysql -u root -p < basedatos/01_esquema.sql
+   mysql -u root -p < basedatos/02_datos.sql
+   mysql -u root -p < basedatos/03_vistas_y_procedimientos.sql
+   mysql -u root -p < basedatos/05_usuario_aplicacion.sql
+   ```
+2. **Configuración:** copiar `config/autodev.properties.example` a `~/.autodev/autodev.properties` (en Windows, `C:\Users\<usuario>\.autodev\`) y poner la clave de MySQL.
+3. **Compilar y desplegar** (también corre las pruebas):
+   - Windows 10: `despliegue\desplegar.bat "C:\apache-tomcat-10.1.62"`
+   - Mac/Linux: `./despliegue/desplegar.sh /ruta/de/tomcat`
+   - Con Maven: `mvn clean package cargo:run -Dtomcat.home=/ruta/de/tomcat`
+4. **Abrir:** `http://localhost:8080/autodev-portal/`
+
+El detalle completo está en [despliegue/PLAN_DESPLIEGUE.md](despliegue/PLAN_DESPLIEGUE.md).
+
+## Usuarios de prueba
+
+| Correo | Clave | Rol |
+|---|---|---|
+| admin@autodev.pe | admin123 | Administrador (puede anular licencias) |
+| ventas@autodev.pe | ventas123 | Vendedor |
+
+## Funcionalidades
+
+| RF | Descripción | Pantalla |
+|---|---|---|
+| RF01–RF03 | Inicio y cierre de sesión, acceso solo con sesión | Acceso |
+| RF04 | Indicadores: clientes, licencias vigentes, por vencer y recaudado | Panel |
+| RF05–RF07, RF15 | Registrar, validar el RUC, listar y editar clientes | Clientes |
+| RF08–RF11, RF16 | Asignar licencias de un año, listarlas y anularlas | Licencias |
+| RF12–RF13 | Licencias vencidas y por vencer, con colores | Vencimientos |
+| RF14 | Páginas de error sin detalle técnico | — |
+| RF17 | Exportar licencias y vencimientos a Excel | Licencias, Vencimientos |
+| RF18 | Marcar como VENCIDA de forma automática | Tarea diaria |
+| — | Agenda de contactos con la API REST (GET, POST, PUT) | Agenda |
+
+## API REST
+
+| Método | Ruta | Respuesta |
+|---|---|---|
+| GET | `/api/clientes` | Lista de clientes |
+| GET | `/api/clientes/{id}` | Un cliente (404 si no existe) |
+| POST | `/api/clientes` | 201 con el cliente creado y su `Location` (400 si un dato no es válido) |
+| PUT | `/api/clientes/{id}` | Cliente actualizado |
+| GET | `/api/licencias` | Todas las licencias |
+| GET | `/api/licencias/vencimientos?dias=30` | Licencias que vencen en ese plazo |
+
+La API requiere sesión (sin ella responde 401). Los POST y PUT deben enviar la cabecera `X-Requested-With: XMLHttpRequest`.
+
+## Pruebas
+
+```bash
+mvn test                                 # 68 pruebas unitarias (JUnit 5 + Mockito + H2)
+./pruebas/pruebas_seguridad.sh           # 14 pruebas de seguridad sobre la aplicación desplegada
+mvn javadoc:javadoc                      # Javadoc en target/reports/apidocs
+```
+
+El reporte está en [pruebas/REPORTE_PRUEBAS_SEGURIDAD.md](pruebas/REPORTE_PRUEBAS_SEGURIDAD.md).
+
+## Control de versiones
+
+- `main`: versiones entregadas.
+- `develop`: integración.
+- `feature/*`: cada parte del proyecto (persistencia, lógica, interfaz, API REST, reportes, seguridad, despliegue).
+
+Cada rama `feature/*` se une a `develop` con un merge `--no-ff`, para que quede registrado en el historial.
