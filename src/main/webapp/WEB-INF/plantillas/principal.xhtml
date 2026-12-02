@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<!--
+    Plantilla Facelets de las paginas internas: cabecera con menu, mensajes, contenido y pie.
+    Las paginas la usan con ui:composition template="/WEB-INF/plantillas/principal.xhtml".
+-->
+<html lang="es"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:b="http://bootsfaces.net/ui">
+
+<ui:insert name="metadata"/>
+
+<h:head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title><ui:insert name="titulo"/> - #{msg['app.nombre']}</title>
+    <h:outputStylesheet library="autodev" name="css/autodev.css"/>
+</h:head>
+
+<h:body styleClass="pagina">
+    <b:navBar brand="#{msg['app.nombre']}" brandHref="#{request.contextPath}/app/panel.xhtml"
+              inverse="true" fluid="false" styleClass="cabecera">
+        <b:navbarLinks>
+            <b:navLink value="#{msg['menu.panel']}" outcome="panel" icon="dashboard"/>
+            <b:navLink value="#{msg['menu.clientes']}" outcome="clientes" icon="user"/>
+            <b:navLink value="#{msg['menu.licencias']}" outcome="licencias" icon="certificate"/>
+            <b:navLink value="#{msg['menu.vencimientos']}" outcome="vencimientos" icon="time"/>
+        </b:navbarLinks>
+        <h:form id="frmSesion" styleClass="navbar-form navbar-right">
+            <span class="usuario-sesion">#{sesionBean.usuario.nombres} · #{sesionBean.usuario.rol}</span>
+            <b:commandButton id="btnSalir" value="#{msg['menu.salir']}" action="#{sesionBean.salir}"
+                             ajax="false" look="danger" size="sm" immediate="true"/>
+        </h:form>
+    </b:navBar>
+
+    <b:container styleClass="contenido">
+        <h1 class="titulo-pagina"><ui:insert name="titulo"/></h1>
+        <b:messages id="mensajes" globalOnly="false" showSummary="true" showDetail="true"/>
+        <ui:insert name="contenido"/>
+    </b:container>
+
+    <footer class="pie">#{msg['app.pie']}</footer>
+</h:body>
+</html>

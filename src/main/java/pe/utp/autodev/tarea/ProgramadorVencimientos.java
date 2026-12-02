@@ -1,9 +1,10 @@
 package pe.utp.autodev.tarea;
 
-import java.time.Clock;
-import java.time.Duration;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
+import jakarta.annotation.PreDestroy;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.context.Initialized;
+import jakarta.enterprise.event.Observes;
+import jakarta.inject.Inject;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -12,77 +13,45 @@ import org.slf4j.LoggerFactory;
 import pe.utp.autodev.fachada.LicenciaFacade;
 
 /**
- * Tarea programada que marca como VENCIDA las licencias cuya fecha de fin ya paso (RF18).
- * Se ejecuta al iniciar la aplicacion y luego todos los dias a la hora indicada.
+ * Tarea automatica que marca como VENCIDA las licencias cuya fecha de fin ya paso
+ * (RF18, correccion pendiente del APF1). Corre al iniciar la aplicacion y luego cada 24 horas.
  */
+@ApplicationScoped
 public class ProgramadorVencimientos {
 
     private static final Logger LOG = LoggerFactory.getLogger(ProgramadorVencimientos.class);
 
-    private final LicenciaFacade licencias;
-    private final Clock reloj;
-    private final LocalTime hora;
+    @Inject
+    private LicenciaFacade licenciaFacade;
+
     private ScheduledExecutorService ejecutor;
 
     /**
-     * @param licencias fachada de licencias
-     * @param reloj reloj con la zona horaria de la empresa
-     * @param hora hora diaria de ejecucion
+     * CDI llama a este metodo cuando la aplicacion termina de iniciar.
+     *
+     * @param evento evento de inicio (no se usa)
      */
-    public ProgramadorVencimientos(LicenciaFacade licencias, Clock reloj, LocalTime hora) {
-        this.licencias = licencias;
-        this.reloj = reloj;
-        this.hora = hora;
+    void iniciar(@Observes @Initialized(ApplicationScoped.class) Object evento) {
+        ejecutor = Executors.newSingleThreadScheduledExecutor();
+        ejecutor.scheduleAtFixedRate(this::actualizar, 0, 24, TimeUnit.HOURS);
+        LOG.info("Tarea de vencimientos programada cada 24 horas");
     }
 
-    /** Inicia la tarea en un hilo propio. */
-    public synchronized void iniciar() {
-        if (ejecutor != null) {
-            return;
-        }
-        ejecutor = Executors.newSingleThreadScheduledExecutor(r -> {
-            Thread hilo = new Thread(r, "autodev-vencimientos");
-            hilo.setDaemon(true);
-            return hilo;
-        });
-        ejecutor.execute(this::ejecutar);
-        Duration espera = esperaHastaProxima(LocalDateTime.now(reloj), hora);
-        ejecutor.scheduleAtFixedRate(this::ejecutar, espera.toMillis(), TimeUnit.DAYS.toMillis(1),
-                TimeUnit.MILLISECONDS);
-        LOG.info("Actualizacion diaria de vencimientos programada a las {} (primera en {} min)",
-                hora, espera.toMinutes());
-    }
-
-    /** Detiene la tarea. */
-    public synchronized void detener() {
-        if (ejecutor != null) {
-            ejecutor.shutdownNow();
-            ejecutor = null;
-        }
-    }
-
-    /** Ejecuta una actualizacion; los errores se registran para no cancelar las siguientes. */
-    void ejecutar() {
+    /** Marca las licencias vencidas. Si falla, solo lo registra para no detener la tarea. */
+    void actualizar() {
         try {
-            int cambiadas = licencias.actualizarVencidas();
+            int cambiadas = licenciaFacade.actualizarVencidas();
             LOG.info("Licencias marcadas como VENCIDA: {}", cambiadas);
         } catch (RuntimeException ex) {
             LOG.error("Fallo la actualizacion de vencimientos", ex);
         }
     }
 
-    /**
-     * Tiempo que falta hasta la siguiente ejecucion.
-     *
-     * @param ahora fecha y hora actual
-     * @param hora hora diaria de ejecucion
-     * @return espera hasta hoy a esa hora, o hasta manana si ya paso
-     */
-    static Duration esperaHastaProxima(LocalDateTime ahora, LocalTime hora) {
-        LocalDateTime proxima = ahora.toLocalDate().atTime(hora);
-        if (!proxima.isAfter(ahora)) {
-            proxima = proxima.plusDays(1);
+    /** Detiene la tarea cuando se apaga la aplicacion. */
+    @PreDestroy
+    void detener() {
+        if (ejecutor != null) {
+            ejecutor.shutdownNow();
         }
-        return Duration.between(ahora, proxima);
     }
 }

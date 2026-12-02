@@ -9,11 +9,11 @@ import org.slf4j.LoggerFactory;
 import pe.utp.autodev.config.ConfiguracionApp;
 
 /**
- * Crea y guarda la unica {@link EntityManagerFactory} de la aplicacion.
+ * Crea la conexion JPA de toda la aplicacion (una sola EntityManagerFactory).
  *
- * <p>La unidad de persistencia {@value #UNIDAD} se define en
- * {@code META-INF/persistence.xml}; los datos de conexion y el tamano del pool HikariCP
- * se completan desde {@link ConfiguracionApp} para no tener credenciales en el codigo.</p>
+ * La unidad de persistencia "autodevPU" esta en META-INF/persistence.xml.
+ * La URL, el usuario, la clave y el tamano del pool NO estan en ese archivo:
+ * se leen de autodev.properties (configuracion externa) para no tener claves en el codigo.
  */
 public final class FabricaEntityManager {
 
@@ -28,29 +28,29 @@ public final class FabricaEntityManager {
     }
 
     /**
-     * Devuelve la fabrica, creandola la primera vez.
+     * Devuelve la fabrica. La primera vez la crea (y con ella el pool HikariCP).
      *
-     * @return fabrica abierta
+     * @return fabrica de EntityManager
      */
     public static synchronized EntityManagerFactory obtener() {
         if (emf == null || !emf.isOpen()) {
             emf = Persistence.createEntityManagerFactory(UNIDAD, propiedades(ConfiguracionApp.getInstancia()));
-            LOG.info("Unidad de persistencia {} iniciada", UNIDAD);
+            LOG.info("Conexion JPA iniciada");
         }
         return emf;
     }
 
-    /** Cierra la fabrica y el pool de conexiones. Se llama al detener la aplicacion. */
+    /** Cierra la fabrica y el pool de conexiones (se llama al detener la aplicacion). */
     public static synchronized void cerrar() {
         if (emf != null && emf.isOpen()) {
             emf.close();
-            LOG.info("Unidad de persistencia {} cerrada", UNIDAD);
+            LOG.info("Conexion JPA cerrada");
         }
         emf = null;
     }
 
     /**
-     * Traduce la configuracion de la aplicacion a propiedades de JPA, Hibernate y HikariCP.
+     * Pasa los datos de autodev.properties a las propiedades que entiende JPA/Hibernate.
      *
      * @param cfg configuracion de la aplicacion
      * @return propiedades que completan persistence.xml

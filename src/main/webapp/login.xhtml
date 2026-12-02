@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:b="http://bootsfaces.net/ui">
+
+<!-- transient="true": la pantalla de acceso no guarda estado en el servidor, asi nunca "expira" -->
+<f:view transient="true">
+<f:metadata>
+    <f:viewAction action="#{loginBean.verificarSesion}"/>
+</f:metadata>
+
+<h:head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>#{msg['login.titulo']} - #{msg['app.nombre']}</title>
+    <h:outputStylesheet library="autodev" name="css/autodev.css"/>
+</h:head>
+
+<h:body styleClass="fondo-acceso">
+    <main class="tarjeta-acceso">
+        <h1 class="marca-acceso">#{msg['app.nombre']}</h1>
+        <p class="subtitulo-acceso">#{msg['app.titulo']}</p>
+
+        <b:messages id="mensajes" showSummary="true" showDetail="true"/>
+
+        <h:form id="frmLogin">
+            <b:inputText id="correo" type="email" value="#{loginBean.correo}" label="#{msg['login.correo']}"
+                         required="true" requiredMessage="Ingrese su correo." autocomplete="username"
+                         maxlength="100" placeholder="usuario@autodev.pe"/>
+            <b:inputSecret id="clave" value="#{loginBean.clave}" label="#{msg['login.clave']}"
+                           required="true" requiredMessage="Ingrese su clave." autocomplete="current-password"
+                           maxlength="72"/>
+            <b:commandButton id="btnIngresar" value="#{msg['login.ingresar']}" action="#{loginBean.ingresar}"
+                             look="primary" ajax="false" styleClass="btn-block"/>
+        </h:form>
+    </main>
+</h:body>
+</f:view>
+</html>

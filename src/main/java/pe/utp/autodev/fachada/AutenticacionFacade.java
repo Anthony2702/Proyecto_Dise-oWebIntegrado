@@ -1,62 +1,47 @@
 package pe.utp.autodev.fachada;
 
-import com.google.common.base.Preconditions;
+import com.google.common.base.Strings;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 import java.util.Optional;
-import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import pe.utp.autodev.dao.UsuarioDAO;
 import pe.utp.autodev.dto.UsuarioSesionDTO;
 import pe.utp.autodev.entidad.EstadoRegistro;
 import pe.utp.autodev.entidad.Usuario;
-import pe.utp.autodev.persistencia.UnidadDeTrabajo;
 import pe.utp.autodev.util.Claves;
-import pe.utp.autodev.util.Textos;
 
-/** Caso de uso de inicio de sesion (RF01) con claves BCrypt (patron Facade). */
+/**
+ * Fachada del inicio de sesion (RF01).
+ * Busca al usuario por correo, revisa que este activo y compara la clave con BCrypt.
+ */
+@ApplicationScoped
 public class AutenticacionFacade {
 
     private static final Logger LOG = LoggerFactory.getLogger(AutenticacionFacade.class);
 
-    /** Resumen de una clave ficticia: iguala el tiempo de respuesta cuando el correo no existe. */
-    private static final String RESUMEN_FICTICIO = Claves.resumir("clave-ficticia-para-igualar-tiempos");
-
-    private final UsuarioDAO usuarios;
-    private final UnidadDeTrabajo uow;
+    @Inject
+    private UsuarioDAO usuarioDAO;
 
     /**
-     * @param usuarios acceso a datos de usuarios
-     * @param uow unidad de trabajo
-     */
-    public AutenticacionFacade(UsuarioDAO usuarios, UnidadDeTrabajo uow) {
-        this.usuarios = Preconditions.checkNotNull(usuarios);
-        this.uow = Preconditions.checkNotNull(uow);
-    }
-
-    /**
-     * Verifica el correo y la clave.
-     *
      * @param correo correo de acceso
-     * @param clave clave en texto plano
-     * @return datos de sesion si las credenciales son correctas y el usuario esta activo
+     * @param clave clave escrita por el usuario
+     * @return los datos del usuario si puede ingresar; vacio si no
      */
     public Optional<UsuarioSesionDTO> autenticar(String correo, String clave) {
-        if (StringUtils.isBlank(correo) || StringUtils.isEmpty(clave)) {
+        // Guava: Strings.isNullOrEmpty revisa null y texto vacio a la vez
+        if (Strings.isNullOrEmpty(correo) || Strings.isNullOrEmpty(clave)) {
             return Optional.empty();
         }
-        String correoLimpio = correo.trim().toLowerCase();
-        Optional<Usuario> usuario = uow.consultar(() -> usuarios.buscarPorCorreo(correoLimpio));
-
-        if (usuario.isEmpty()) {
-            Claves.coincide(clave, RESUMEN_FICTICIO);
-            LOG.warn("Acceso rechazado: correo no registrado {}", Textos.paraLog(correoLimpio));
+        Optional<Usuario> encontrado = usuarioDAO.buscarPorCorreo(correo.trim());
+        if (encontrado.isEmpty()) {
+            LOG.warn("Intento de acceso con un correo no registrado");
             return Optional.empty();
         }
-        Usuario u = usuario.get();
-        boolean claveCorrecta = Claves.coincide(clave, u.getClave());
-        if (!claveCorrecta || u.getEstado() != EstadoRegistro.ACTIVO) {
-            LOG.warn("Acceso rechazado para {} ({})", Textos.paraLog(correoLimpio),
-                    claveCorrecta ? "usuario inactivo" : "clave incorrecta");
+        Usuario u = encontrado.get();
+        if (u.getEstado() != EstadoRegistro.ACTIVO || !Claves.coincide(clave, u.getClave())) {
+            LOG.warn("Acceso rechazado para {}", u.getCorreo());
             return Optional.empty();
         }
         LOG.info("Inicio de sesion: {}", u.getCorreo());

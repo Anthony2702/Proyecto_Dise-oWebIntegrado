@@ -34,6 +34,17 @@ public final class BaseDatosPrueba {
         return Persistence.createEntityManagerFactory(FabricaEntityManager.UNIDAD, p);
     }
 
+    /** Ejecuta un JPQL de cambio (por ejemplo "delete from Cliente") para limpiar la base. */
+    public static void ejecutar(EntityManagerFactory emf, String... jpql) {
+        jakarta.persistence.EntityManager em = emf.createEntityManager();
+        em.getTransaction().begin();
+        for (String sentencia : jpql) {
+            em.createQuery(sentencia).executeUpdate();
+        }
+        em.getTransaction().commit();
+        em.close();
+    }
+
     public static Cliente cliente(String ruc, String razonSocial) {
         Cliente c = new Cliente();
         c.setRuc(ruc);

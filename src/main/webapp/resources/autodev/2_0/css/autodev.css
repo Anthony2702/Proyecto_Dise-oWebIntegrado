@@ -1,0 +1,107 @@
+/* ============================================================
+   Portal AUTODEV - estilos propios sobre Bootstrap 3 (BootsFaces)
+   Paleta: azul noche #0b1325, rojo AUTODEV #c8102e, fondo #f4f6f9
+   ============================================================ */
+
+:root {
+    --azul: #0b1325;
+    --azul-2: #1a2a4a;
+    --rojo: #c8102e;
+    --fondo: #f4f6f9;
+    --texto: #2b3445;
+    --apoyo: #6c7688;
+    --borde: #d9dee7;
+}
+
+body.pagina {
+    background: var(--fondo);
+    color: var(--texto);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* --- Cabecera --- */
+.navbar-inverse.cabecera {
+    background: var(--azul);
+    border: 0;
+    border-bottom: 3px solid var(--rojo);
+    border-radius: 0;
+    margin-bottom: 0;
+}
+.navbar-inverse .navbar-brand { color: #fff; font-weight: 700; letter-spacing: .5px; }
+.navbar-inverse .navbar-nav > li > a { color: #dfe4ec; }
+.navbar-inverse .navbar-nav > li > a:hover,
+.navbar-inverse .navbar-nav > .active > a { background: var(--azul-2); color: #fff; }
+.usuario-sesion { color: #c3cad8; font-size: 13px; margin-right: 10px; }
+
+/* --- Contenido --- */
+.contenido { flex: 1 0 auto; padding-top: 24px; padding-bottom: 40px; min-width: 0; width: 100%; }
+/* Los hijos de un contenedor flex no deben crecer mas que la pantalla por una tabla ancha */
+body.pagina > * { min-width: 0; }
+.dataTables_wrapper { overflow-x: auto; }
+.titulo-pagina { font-size: 26px; font-weight: 600; margin: 0 0 16px; color: var(--azul); }
+.texto-apoyo { color: var(--apoyo); }
+.panel { border-color: var(--borde); box-shadow: 0 1px 2px rgba(11, 19, 37, .06); }
+.panel-default > .panel-heading { background: #fff; font-weight: 600; color: var(--azul); }
+.columna-boton { padding-top: 25px; }
+.atajos { padding-top: 32px; }
+.atajos a { margin-right: 14px; }
+
+/* Mas especificos que los de Bootstrap, que BootsFaces carga despues de esta hoja */
+body .btn-primary { background: var(--azul); border-color: var(--azul); }
+body .btn-primary:hover, body .btn-primary:focus, body .btn-primary:active,
+body .btn-primary.active { background: var(--azul-2); border-color: var(--azul-2); }
+body .pagination > .active > a, body .pagination > .active > a:hover { background: var(--azul); border-color: var(--azul); }
+
+/* --- Tarjetas del panel --- */
+.tarjeta {
+    background: #fff;
+    border: 1px solid var(--borde);
+    border-left: 4px solid var(--azul);
+    border-radius: 6px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+    display: flex;
+    flex-direction: column;
+}
+.tarjeta-alerta { border-left-color: var(--rojo); }
+.tarjeta-valor { font-size: 28px; font-weight: 700; color: var(--azul); }
+.tarjeta-rotulo { color: var(--apoyo); font-size: 13px; text-transform: uppercase; letter-spacing: .4px; }
+
+/* --- Acceso y paginas de error --- */
+body.fondo-acceso {
+    min-height: 100vh;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(160deg, var(--azul) 0%, var(--azul-2) 100%);
+    padding: 16px;
+}
+.tarjeta-acceso {
+    width: 100%;
+    max-width: 380px;
+    background: #fff;
+    border-radius: 8px;
+    border-top: 4px solid var(--rojo);
+    padding: 32px 28px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .25);
+}
+.marca-acceso { margin: 0; font-weight: 700; color: var(--azul); letter-spacing: 1px; }
+.subtitulo-acceso { color: var(--apoyo); margin-bottom: 20px; }
+
+/* --- Pie --- */
+.pie {
+    flex-shrink: 0;
+    background: var(--azul);
+    color: #c3cad8;
+    text-align: center;
+    padding: 14px;
+    font-size: 13px;
+}
+
+/* --- Pagina de diagnostico (JSP) --- */
+.tabla-diagnostico { width: 100%; margin-bottom: 16px; }
+.tabla-diagnostico th, .tabla-diagnostico td { padding: 6px 4px; border-bottom: 1px solid var(--borde); text-align: left; }

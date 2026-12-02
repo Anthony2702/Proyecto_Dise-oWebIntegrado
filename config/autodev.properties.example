@@ -4,7 +4,7 @@
 # Para cambiarlos SIN recompilar, copie config/autodev.properties.example a:
 #   - Mac/Linux : ~/.autodev/autodev.properties
 #   - Windows   : C:\Users\<usuario>\.autodev\autodev.properties
-# o indique otra ruta con -Dautodev.config=<ruta> o la variable AUTODEV_CONFIG.
+# o indique otra ruta al iniciar Tomcat con -Dautodev.config=<ruta>.
 # ============================================================
 
 # Conexion a MySQL
@@ -18,6 +18,3 @@ autodev.db.pool.minimo=2
 
 # Licencias: dias para considerar una licencia "por vencer"
 autodev.vencimiento.dias-criticos=30
-
-# Hora diaria (HH:mm) para marcar como VENCIDA las licencias cuya fecha de fin ya paso
-autodev.vencimiento.hora=00:05
