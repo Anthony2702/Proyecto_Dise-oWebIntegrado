@@ -40,6 +40,11 @@
             <redirect/>
         </navigation-case>
         <navigation-case>
+            <from-outcome>agenda</from-outcome>
+            <to-view-id>/app/agenda.xhtml</to-view-id>
+            <redirect/>
+        </navigation-case>
+        <navigation-case>
             <from-outcome>vencimientos</from-outcome>
             <to-view-id>/app/vencimientos.xhtml</to-view-id>
             <redirect/>

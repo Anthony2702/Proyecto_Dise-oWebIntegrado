@@ -17,6 +17,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title><ui:insert name="titulo"/> - #{msg['app.nombre']}</title>
     <h:outputStylesheet library="autodev" name="css/autodev.css"/>
+    <!-- Ruta de la aplicacion, la usan los scripts jQuery para llamar a la API -->
+    <script>var AUTODEV = { contexto: '#{request.contextPath}' };</script>
 </h:head>
 
 <h:body styleClass="pagina">
@@ -27,6 +29,7 @@
             <b:navLink value="#{msg['menu.clientes']}" outcome="clientes" icon="user"/>
             <b:navLink value="#{msg['menu.licencias']}" outcome="licencias" icon="certificate"/>
             <b:navLink value="#{msg['menu.vencimientos']}" outcome="vencimientos" icon="time"/>
+            <b:navLink value="#{msg['menu.agenda']}" outcome="agenda" icon="earphone"/>
         </b:navbarLinks>
         <h:form id="frmSesion" styleClass="navbar-form navbar-right">
             <span class="usuario-sesion">#{sesionBean.usuario.nombres} · #{sesionBean.usuario.rol}</span>

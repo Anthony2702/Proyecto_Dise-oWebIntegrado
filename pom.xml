@@ -29,6 +29,9 @@
         <weld.version>5.1.7.Final</weld.version>
         <bootsfaces.version>2.0.1</bootsfaces.version>
 
+        <!-- API REST: Jersey (JAX-RS 3.1) -->
+        <jersey.version>3.1.12</jersey.version>
+
         <!-- Base de datos -->
         <mysql.version>26.7.0</mysql.version>
         <hibernate.version>6.6.59.Final</hibernate.version>
@@ -51,6 +54,13 @@
 
     <dependencyManagement>
         <dependencies>
+            <dependency>
+                <groupId>org.glassfish.jersey</groupId>
+                <artifactId>jersey-bom</artifactId>
+                <version>${jersey.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
             <dependency>
                 <groupId>org.junit</groupId>
                 <artifactId>junit-bom</artifactId>
@@ -111,6 +121,26 @@
             <groupId>net.bootsfaces</groupId>
             <artifactId>bootsfaces</artifactId>
             <version>${bootsfaces.version}</version>
+        </dependency>
+
+        <!-- ===================== API REST (Jersey + JSON + CDI) ===================== -->
+        <dependency>
+            <groupId>org.glassfish.jersey.containers</groupId>
+            <artifactId>jersey-container-servlet</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.jersey.inject</groupId>
+            <artifactId>jersey-hk2</artifactId>
+        </dependency>
+        <!-- Convierte objetos Java a JSON y viceversa (JSON-B / Yasson) -->
+        <dependency>
+            <groupId>org.glassfish.jersey.media</groupId>
+            <artifactId>jersey-media-json-binding</artifactId>
+        </dependency>
+        <!-- Permite usar @Inject (CDI) dentro de los recursos REST -->
+        <dependency>
+            <groupId>org.glassfish.jersey.ext.cdi</groupId>
+            <artifactId>jersey-cdi1x-servlet</artifactId>
         </dependency>
 
         <!-- ===================== Base de datos ===================== -->

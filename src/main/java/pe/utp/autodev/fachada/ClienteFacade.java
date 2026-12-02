@@ -99,6 +99,22 @@ public class ClienteFacade {
                 .orElseThrow(() -> new NegocioException("El cliente no existe."));
     }
 
+    /**
+     * Revisa un RUC antes de registrarlo (lo usa la validacion en vivo con Ajax).
+     *
+     * @param ruc RUC escrito por el usuario
+     * @return mensaje para mostrar debajo del campo
+     */
+    public String revisarRuc(String ruc) {
+        if (!ValidadorRuc.esValido(ruc)) {
+            return "El RUC debe tener 11 dígitos y empezar con 10, 15, 16, 17 o 20.";
+        }
+        if (clienteDAO.existeRuc(ruc)) {
+            return "El RUC " + ruc + " ya está registrado.";
+        }
+        return null;
+    }
+
     /** Valida los datos editables y los copia a la entidad. */
     private static void copiarDatos(ClienteDTO datos, Cliente destino) {
         String razonSocial = Textos.normalizar(datos.getRazonSocial());
