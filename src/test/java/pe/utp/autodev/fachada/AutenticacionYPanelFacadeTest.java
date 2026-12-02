@@ -2,6 +2,7 @@ package pe.utp.autodev.fachada;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -23,6 +24,7 @@ import pe.utp.autodev.entidad.EstadoLicencia;
 import pe.utp.autodev.entidad.EstadoRegistro;
 import pe.utp.autodev.entidad.Rol;
 import pe.utp.autodev.entidad.Usuario;
+import pe.utp.autodev.excepcion.NegocioException;
 import pe.utp.autodev.util.Claves;
 
 /** Pruebas del inicio de sesion (RF01) y de los indicadores del panel (RF04). */
@@ -72,6 +74,35 @@ class AutenticacionYPanelFacadeTest {
         when(usuarioDAO.buscarPorCorreo(anyString())).thenReturn(Optional.empty());
         assertFalse(autenticacion.autenticar("nadie@autodev.pe", "admin123").isPresent());
         assertFalse(autenticacion.autenticar("", "admin123").isPresent());
+    }
+
+    @Test
+    void despuesDeCincoIntentosFallidosBloqueaElCorreo() {
+        when(usuarioDAO.buscarPorCorreo("admin@autodev.pe"))
+                .thenReturn(Optional.of(usuario("admin123", EstadoRegistro.ACTIVO)));
+        for (int i = 1; i <= 5; i++) {
+            assertFalse(autenticacion.autenticar("admin@autodev.pe", "mala" + i).isPresent());
+        }
+
+        NegocioException ex = assertThrows(NegocioException.class,
+                () -> autenticacion.autenticar("admin@autodev.pe", "admin123"));
+
+        assertTrue(ex.getMessage().contains("Demasiados intentos"));
+    }
+
+    @Test
+    void unIngresoCorrectoReiniciaLosIntentosFallidos() {
+        when(usuarioDAO.buscarPorCorreo("admin@autodev.pe"))
+                .thenReturn(Optional.of(usuario("admin123", EstadoRegistro.ACTIVO)));
+        for (int i = 1; i <= 4; i++) {
+            autenticacion.autenticar("admin@autodev.pe", "mala");
+        }
+        assertTrue(autenticacion.autenticar("admin@autodev.pe", "admin123").isPresent());
+
+        for (int i = 1; i <= 4; i++) {
+            autenticacion.autenticar("admin@autodev.pe", "mala");
+        }
+        assertTrue(autenticacion.autenticar("admin@autodev.pe", "admin123").isPresent());
     }
 
     @Test

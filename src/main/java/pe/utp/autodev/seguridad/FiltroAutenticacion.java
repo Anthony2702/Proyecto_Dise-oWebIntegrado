@@ -16,6 +16,9 @@ import java.io.IOException;
  * - Pagina normal sin sesion: redirige al login.
  * - Peticion Ajax de JSF sin sesion: le dice al navegador que vaya al login.
  * - API REST sin sesion: responde 401 con un mensaje en JSON.
+ * - Proteccion CSRF: en la API, los POST y PUT deben traer la cabecera
+ *   X-Requested-With: XMLHttpRequest (jQuery la pone sola). Otra pagina web no puede
+ *   enviar esa cabecera, asi que no puede hacer cambios usando la sesion del usuario.
  * Ademas pide al navegador no guardar copia de las paginas internas, para que el boton
  * "Atras" no muestre datos despues de cerrar sesion.
  */
@@ -49,6 +52,17 @@ public class FiltroAutenticacion extends HttpFilter {
             } else {
                 res.sendRedirect(login);
             }
+            return;
+        }
+
+        String ruta = req.getRequestURI().substring(req.getContextPath().length());
+        boolean cambiaDatos = !"GET".equals(req.getMethod());
+        if (ruta.startsWith("/api/") && cambiaDatos
+                && !"XMLHttpRequest".equals(req.getHeader("X-Requested-With"))) {
+            res.setStatus(HttpServletResponse.SC_FORBIDDEN);
+            res.setContentType("application/json");
+            res.setCharacterEncoding("UTF-8");
+            res.getWriter().write("{\"mensaje\":\"Solicitud rechazada.\"}");
             return;
         }
 

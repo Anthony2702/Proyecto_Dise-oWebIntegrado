@@ -9,7 +9,8 @@
 
 # Conexion a MySQL
 autodev.db.url=jdbc:mysql://localhost:3306/autodev_db?useSSL=false&serverTimezone=America/Lima&allowPublicKeyRetrieval=true&characterEncoding=UTF-8
-autodev.db.usuario=root
+# Recomendado: el usuario con permisos minimos de basedatos/05_usuario_aplicacion.sql
+autodev.db.usuario=autodev_portal
 autodev.db.clave=CAMBIAR_POR_LA_CLAVE_DE_MYSQL
 
 # Pool de conexiones

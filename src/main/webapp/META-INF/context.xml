@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Configuracion de Tomcat solo para esta aplicacion.
+    SameSite=strict: el navegador no envia la cookie de sesion cuando la peticion viene
+    de otra pagina web (ayuda contra ataques CSRF).
+-->
+<Context>
+    <CookieProcessor sameSiteCookies="strict"/>
+</Context>

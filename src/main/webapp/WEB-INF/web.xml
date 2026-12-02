@@ -62,6 +62,18 @@
         <url-pattern>*.xhtml</url-pattern>
     </servlet-mapping>
 
+    <!-- ===================== Sesion segura =====================
+         - Expira a los 30 minutos sin uso.
+         - La cookie de sesion no se puede leer desde JavaScript (http-only).
+         - El identificador de sesion solo viaja en la cookie, nunca en la URL. -->
+    <session-config>
+        <session-timeout>30</session-timeout>
+        <cookie-config>
+            <http-only>true</http-only>
+        </cookie-config>
+        <tracking-mode>COOKIE</tracking-mode>
+    </session-config>
+
     <welcome-file-list>
         <welcome-file>login.xhtml</welcome-file>
     </welcome-file-list>
