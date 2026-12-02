@@ -37,8 +37,8 @@ jQuery (agenda.js)           →  Recurso REST (/api)    ↗
 ```
 src/main/java/pe/utp/autodev/
     bean/          Managed Beans de las pantallas (controladores JSF)
-    rest/          API REST: ClienteRecurso, LicenciaRecurso y manejo de errores
-    controlador/   Servlet Ajax que valida el RUC
+    rest/          API REST: ClienteRecurso, LicenciaRecurso y errores en formato RFC 7807 (ErrorApi)
+    controlador/   Servlets: validación del RUC con Ajax y página de diagnóstico
     fachada/       Reglas de negocio (patrón Facade)
     dao/, dao/jpa/ Acceso a datos (patrón DAO) con JPA
     dto/           Objetos de transferencia de datos (patrón DTO)
@@ -50,12 +50,12 @@ src/main/java/pe/utp/autodev/
     config/, util/ Configuración externa, claves BCrypt, validación de RUC
 src/main/webapp/
     login.xhtml, app/*.xhtml   Pantallas (panel, clientes, licencias, vencimientos, agenda)
-    app/diagnostico.jsp        Página JSP con JSTL (solo administrador)
+    WEB-INF/vistas/diagnostico.jsp  Vista JSP con JSTL (la abre DiagnosticoServlet en /app/diagnostico)
     WEB-INF/plantillas/        Plantilla Facelets
 basedatos/      Scripts SQL, respaldo y restauración (.sh y .bat)
 config/         Ejemplo de configuración externa
 despliegue/     Scripts de despliegue y PLAN_DESPLIEGUE.md
-pruebas/        Pruebas de seguridad y su reporte
+pruebas/        Pruebas de seguridad, su reporte y la colección de Postman
 ```
 
 ## Instalación rápida
@@ -104,16 +104,25 @@ El detalle completo está en [despliegue/PLAN_DESPLIEGUE.md](despliegue/PLAN_DES
 | GET | `/api/clientes` | Lista de clientes |
 | GET | `/api/clientes/{id}` | Un cliente (404 si no existe) |
 | POST | `/api/clientes` | 201 con el cliente creado y su `Location` (400 si un dato no es válido) |
-| PUT | `/api/clientes/{id}` | Cliente actualizado |
+| PUT | `/api/clientes/{id}` | Cliente actualizado (se envían todos los datos) |
+| PATCH | `/api/clientes/{id}` | Cliente actualizado (solo cambian los campos enviados) |
 | GET | `/api/licencias` | Todas las licencias |
 | GET | `/api/licencias/vencimientos?dias=30` | Licencias que vencen en ese plazo |
 
-La API requiere sesión (sin ella responde 401). Los POST y PUT deben enviar la cabecera `X-Requested-With: XMLHttpRequest`.
+La API requiere sesión (sin ella responde 401). Los POST, PUT y PATCH deben enviar la cabecera `X-Requested-With: XMLHttpRequest`.
+
+Los errores salen en formato RFC 7807 (`application/problem+json`), por ejemplo:
+
+```json
+{"type": "about:blank", "title": "Not Found", "status": 404, "detail": "El cliente no existe."}
+```
+
+La colección [pruebas/postman/AUTODEV_API.postman_collection.json](pruebas/postman/AUTODEV_API.postman_collection.json) tiene 10 peticiones con sus pruebas (inicio de sesión, GET, POST, PUT, PATCH y errores). Se importa en Postman y se ejecuta con "Run collection".
 
 ## Pruebas
 
 ```bash
-mvn test                                 # 68 pruebas unitarias (JUnit 5 + Mockito + H2)
+mvn test                                 # 71 pruebas unitarias (JUnit 5 + Mockito + H2)
 ./pruebas/pruebas_seguridad.sh           # 14 pruebas de seguridad sobre la aplicación desplegada
 mvn javadoc:javadoc                      # Javadoc en target/reports/apidocs
 ```

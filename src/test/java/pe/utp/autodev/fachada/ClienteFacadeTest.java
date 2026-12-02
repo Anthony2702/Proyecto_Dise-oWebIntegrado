@@ -134,4 +134,24 @@ class ClienteFacadeTest {
         assertTrue(facade.revisarRuc("20512345678").contains("ya está registrado"));
         assertNull(facade.revisarRuc("20611122233"));
     }
+
+    @Test
+    void laActualizacionParcialSoloCambiaLosCamposEnviados() {
+        Cliente existente = new Cliente();
+        existente.setId(3);
+        existente.setRuc("20512345678");
+        existente.setRazonSocial("Estudio Contable Perez SAC");
+        existente.setContacto("Marco Perez");
+        existente.setCorreo("mperez@ecperez.pe");
+        existente.setTelefono("958471203");
+        when(clienteDAO.buscarPorId(3)).thenReturn(Optional.of(existente));
+        ClienteDTO cambios = new ClienteDTO();
+        cambios.setTelefono("987654321");
+
+        ClienteDTO resultado = facade.actualizarParcial(3, cambios);
+
+        assertEquals("987654321", resultado.getTelefono());
+        assertEquals("Marco Perez", resultado.getContacto());
+        assertEquals("Estudio Contable Perez SAC", resultado.getRazonSocial());
+    }
 }

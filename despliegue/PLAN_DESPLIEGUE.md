@@ -89,7 +89,7 @@ Para usar otra ruta, iniciar Tomcat con `-Dautodev.config=RUTA` (en la variable 
 | Mac/Linux | `./despliegue/desplegar.sh /opt/homebrew/opt/tomcat@10/libexec` |
 
 El script:
-1. Ejecuta `mvn clean package`, que compila y corre las 68 pruebas. Si alguna falla, no despliega.
+1. Ejecuta `mvn clean package`, que compila y corre las 71 pruebas. Si alguna falla, no despliega.
 2. Guarda el WAR que estaba antes como `autodev-portal.war.anterior`.
 3. Copia el WAR nuevo a `webapps`; Tomcat lo instala solo.
 
@@ -111,7 +111,7 @@ Ejecutar `mvn clean package` y copiar `target/autodev-portal.war` a la carpeta `
 |---|---|---|
 | 1 | Abrir `http://localhost:8080/autodev-portal/` | Pantalla de acceso |
 | 2 | Ingresar con `admin@autodev.pe` / `admin123` | Panel con los 4 indicadores |
-| 3 | Abrir `/app/diagnostico.jsp` (como administrador) | Java 21, Tomcat 10.1 y "conexión OK" con MySQL |
+| 3 | Abrir `/app/diagnostico` (como administrador) | Java 21, Tomcat 10.1 y "conexión OK" con MySQL |
 | 4 | Revisar `logs/autodev.log` en Tomcat | "Portal AUTODEV iniciado" y sin errores |
 | 5 | Ejecutar `pruebas/pruebas_seguridad.sh` | 14 correctas |
 

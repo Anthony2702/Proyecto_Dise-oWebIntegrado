@@ -4,6 +4,7 @@ import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
+import jakarta.ws.rs.PATCH;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
@@ -15,19 +16,20 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
 import java.net.URI;
 import java.util.List;
-import java.util.Map;
 import pe.utp.autodev.dto.ClienteDTO;
 import pe.utp.autodev.excepcion.NegocioException;
 import pe.utp.autodev.fachada.ClienteFacade;
 
 /**
- * API REST de clientes (controlador REST). Recibe y devuelve JSON.
+ * API REST de clientes (controlador REST). Recibe y devuelve JSON (siempre DTO, nunca la entidad).
  * No tiene reglas propias: llama a la misma ClienteFacade que usan las pantallas JSF.
  *
- * GET  /api/clientes       lista todos            -> 200
- * GET  /api/clientes/{id}  un cliente             -> 200 o 404
- * POST /api/clientes       registra uno nuevo     -> 201 + Location, o 400 si hay error
- * PUT  /api/clientes/{id}  actualiza sus datos    -> 200 o 400
+ * GET   /api/clientes       lista todos                     -> 200
+ * GET   /api/clientes/{id}  un cliente                      -> 200 o 404
+ * POST  /api/clientes       registra uno nuevo              -> 201 + Location, o 400
+ * PUT   /api/clientes/{id}  reemplaza todos sus datos       -> 200 o 400
+ * PATCH /api/clientes/{id}  cambia solo los campos enviados -> 200 o 400
+ * Los errores salen en formato RFC 7807 (ver ErrorApi).
  */
 @Path("/clientes")
 @Produces(MediaType.APPLICATION_JSON)
@@ -54,7 +56,7 @@ public class ClienteRecurso {
         try {
             return Response.ok(clienteFacade.buscar(id)).build();
         } catch (NegocioException ex) {
-            return Response.status(Response.Status.NOT_FOUND).entity(Map.of("mensaje", ex.getMessage())).build();
+            return ErrorApi.responder(Response.Status.NOT_FOUND, ex.getMessage());
         }
     }
 
@@ -67,6 +69,7 @@ public class ClienteRecurso {
      */
     @POST
     public Response registrar(ClienteDTO datos, @Context UriInfo uriInfo) {
+        validarCuerpo(datos);
         ClienteDTO creado = clienteFacade.registrar(datos);
         URI ubicacion = uriInfo.getAbsolutePathBuilder().path(String.valueOf(creado.getId())).build();
         return Response.created(ubicacion).entity(creado).build();
@@ -82,7 +85,30 @@ public class ClienteRecurso {
     @PUT
     @Path("/{id}")
     public ClienteDTO actualizar(@PathParam("id") Integer id, ClienteDTO datos) {
+        validarCuerpo(datos);
         datos.setId(id);
         return clienteFacade.actualizar(datos);
+    }
+
+    /**
+     * Actualizacion parcial: solo cambia los campos que vienen en el JSON.
+     * Ejemplo: {"telefono": "987654321"} cambia solo el telefono.
+     *
+     * @param id cliente a modificar (viene en la URL)
+     * @param cambios campos a cambiar en JSON
+     * @return el cliente con los cambios
+     */
+    @PATCH
+    @Path("/{id}")
+    public ClienteDTO modificar(@PathParam("id") Integer id, ClienteDTO cambios) {
+        validarCuerpo(cambios);
+        return clienteFacade.actualizarParcial(id, cambios);
+    }
+
+    /** Validacion temprana: sin JSON en el cuerpo se responde 400 (por ErrorNegocioMapper). */
+    private static void validarCuerpo(ClienteDTO datos) {
+        if (datos == null) {
+            throw new NegocioException("Debe enviar los datos del cliente en formato JSON.");
+        }
     }
 }

@@ -43,8 +43,9 @@ public class FiltroAutenticacion extends HttpFilter {
             res.setCharacterEncoding("UTF-8");
             if (ruta.startsWith("/api/")) {
                 res.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                res.setContentType("application/json");
-                res.getWriter().write("{\"mensaje\":\"Debe iniciar sesión.\"}");
+                res.setContentType("application/problem+json");
+                res.getWriter().write("{\"type\":\"about:blank\",\"title\":\"Unauthorized\","
+                        + "\"status\":401,\"detail\":\"Debe iniciar sesión.\"}");
             } else if ("partial/ajax".equals(req.getHeader("Faces-Request"))) {
                 res.setContentType("text/xml");
                 res.getWriter().printf("<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
@@ -60,9 +61,10 @@ public class FiltroAutenticacion extends HttpFilter {
         if (ruta.startsWith("/api/") && cambiaDatos
                 && !"XMLHttpRequest".equals(req.getHeader("X-Requested-With"))) {
             res.setStatus(HttpServletResponse.SC_FORBIDDEN);
-            res.setContentType("application/json");
+            res.setContentType("application/problem+json");
             res.setCharacterEncoding("UTF-8");
-            res.getWriter().write("{\"mensaje\":\"Solicitud rechazada.\"}");
+            res.getWriter().write("{\"type\":\"about:blank\",\"title\":\"Forbidden\","
+                    + "\"status\":403,\"detail\":\"Solicitud rechazada.\"}");
             return;
         }
 
