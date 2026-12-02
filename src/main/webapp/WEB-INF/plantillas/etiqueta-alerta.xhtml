@@ -1,0 +1,10 @@
+<!-- Fragmento reutilizable: etiqueta de color segun el nivel de alerta de una licencia (RF13) -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:b="http://bootsfaces.net/ui">
+    <b:label text="#{licencia.estado}"
+             severity="#{licencia.nivelAlerta eq 'VENCIDA' ? 'danger'
+                        : licencia.nivelAlerta eq 'CRITICA' ? 'warning'
+                        : licencia.nivelAlerta eq 'ANULADA' ? 'default' : 'success'}"
+             tooltip="#{licencia.diasRestantes} días"/>
+</ui:composition>

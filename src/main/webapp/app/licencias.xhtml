@@ -1,0 +1,76 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:b="http://bootsfaces.net/ui"
+                template="/WEB-INF/plantillas/principal.xhtml">
+
+    <ui:define name="titulo">#{msg['licencia.titulo']}</ui:define>
+
+    <ui:define name="contenido">
+        <!-- RF08, RF09 y RF10: asignacion de licencia anual -->
+        <h:form id="frmAsignar">
+            <b:panel title="#{msg['licencia.asignar']}" collapsible="false">
+                <b:row>
+                    <!-- Sin required: la fachada valida que se elija cliente y producto (un solo mensaje) -->
+                    <b:selectOneMenu id="cliente" value="#{licenciaBean.idCliente}" label="#{msg['licencia.cliente']}"
+                                     col-md="5">
+                        <f:selectItem itemLabel="#{msg['comun.seleccione']}" noSelectionOption="true"/>
+                        <f:selectItems value="#{licenciaBean.clientes}" var="c"
+                                       itemValue="#{c.id}" itemLabel="#{c.ruc} - #{c.razonSocial}"/>
+                    </b:selectOneMenu>
+                    <b:selectOneMenu id="producto" value="#{licenciaBean.idProducto}" label="#{msg['licencia.producto']}"
+                                     col-md="3">
+                        <f:selectItem itemLabel="#{msg['comun.seleccione']}" noSelectionOption="true"/>
+                        <f:selectItems value="#{licenciaBean.productos}" var="p" itemValue="#{p.id}"
+                                       itemLabel="#{p.nombre} (S/ #{p.precioAnual})"/>
+                    </b:selectOneMenu>
+                    <b:inputText id="inicio" type="date" value="#{licenciaBean.fechaInicio}"
+                                 label="#{msg['licencia.inicio']}" col-md="2" required="true"
+                                 requiredMessage="Ingrese la fecha de inicio.">
+                        <f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/>
+                    </b:inputText>
+                    <b:column col-md="2" styleClass="columna-boton">
+                        <b:commandButton id="btnAsignar" value="#{msg['comun.registrar']}" action="#{licenciaBean.asignar}"
+                                         look="primary" icon="floppy-disk" ajax="true" process="@form"
+                                         update="@form :frmLicencias :mensajes"/>
+                    </b:column>
+                </b:row>
+                <p class="texto-apoyo">#{msg['licencia.ayuda']}</p>
+            </b:panel>
+        </h:form>
+
+        <!-- RF11 y RF16: listado y anulacion -->
+        <h:form id="frmLicencias">
+            <b:panel title="#{msg['licencia.emitidas']} (#{licenciaBean.lista.size()})" collapsible="false">
+                <!-- RF17: descarga un Excel hecho con Apache POI (ajax="false" porque es una descarga) -->
+                <b:commandButton id="btnExcel" value="#{msg['comun.exportarExcel']}" action="#{licenciaBean.exportar}"
+                                 ajax="false" look="success" icon="download-alt" styleClass="boton-excel"/>
+                <b:dataTable id="tblLicencias" value="#{licenciaBean.lista}" var="l" lang="es"
+                             page-length="10" striped="true" responsive="true">
+                    <b:dataTableColumn label="#" value="#{l.id}"/>
+                    <b:dataTableColumn label="#{msg['cliente.ruc']}" value="#{l.ruc}"/>
+                    <b:dataTableColumn label="#{msg['licencia.cliente']}" value="#{l.razonSocial}"/>
+                    <b:dataTableColumn label="#{msg['licencia.producto']}" value="#{l.producto}"/>
+                    <b:dataTableColumn label="#{msg['licencia.inicio']}" value="#{l.fechaInicio}"/>
+                    <b:dataTableColumn label="#{msg['licencia.fin']}" value="#{l.fechaFin}"/>
+                    <b:dataTableColumn label="#{msg['licencia.monto']}">
+                        <h:outputText value="#{l.montoContrato}"><f:convertNumber pattern="S/ #,##0.00"/></h:outputText>
+                    </b:dataTableColumn>
+                    <b:dataTableColumn label="#{msg['licencia.estado']}">
+                        <ui:include src="/WEB-INF/plantillas/etiqueta-alerta.xhtml">
+                            <ui:param name="licencia" value="#{l}"/>
+                        </ui:include>
+                    </b:dataTableColumn>
+                    <b:dataTableColumn label="#{msg['comun.acciones']}" orderable="false" searchable="false">
+                        <b:commandButton value="#{msg['licencia.anular']}" action="#{licenciaBean.anular(l.id)}"
+                                         rendered="#{sesionBean.administrador and l.estado eq 'VIGENTE'}"
+                                         size="xs" look="danger" icon="ban-circle" ajax="true" process="@this"
+                                         update="@form :mensajes"
+                                         onclick="if (!confirm('#{msg['licencia.confirmarAnular']}')) return false;"/>
+                    </b:dataTableColumn>
+                </b:dataTable>
+            </b:panel>
+        </h:form>
+    </ui:define>
+</ui:composition>

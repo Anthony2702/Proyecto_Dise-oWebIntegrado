@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<!-- RF14: pagina de contingencia sin detalle tecnico -->
+<html lang="es" xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html">
+<h:head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>#{msg['error.titulo']} - AUTODEV</title>
+    <h:outputStylesheet library="autodev" name="css/autodev.css"/>
+</h:head>
+<h:body styleClass="fondo-acceso">
+    <main class="tarjeta-acceso">
+        <h1 class="marca-acceso">AUTODEV</h1>
+        <h2>#{msg['error.titulo']}</h2>
+        <p>#{msg['error.texto']}</p>
+        <h:link value="#{msg['error.volver']}" outcome="login" styleClass="btn btn-primary"/>
+    </main>
+</h:body>
+</html>

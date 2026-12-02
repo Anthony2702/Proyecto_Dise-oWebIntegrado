@@ -1,0 +1,55 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:b="http://bootsfaces.net/ui"
+                template="/WEB-INF/plantillas/principal.xhtml">
+
+    <ui:define name="titulo">#{msg['panel.titulo']}</ui:define>
+
+    <ui:define name="contenido">
+        <p class="texto-apoyo">#{msg['panel.bienvenida']} <strong>#{sesionBean.usuario.nombres}</strong>.
+            #{msg['panel.resumen']}</p>
+
+        <b:row styleClass="tarjetas">
+            <b:column col-md="3" col-sm="6">
+                <div class="tarjeta">
+                    <span class="tarjeta-valor" id="indClientes">#{panelBean.indicadores.totalClientes}</span>
+                    <span class="tarjeta-rotulo">#{msg['panel.clientes']}</span>
+                </div>
+            </b:column>
+            <b:column col-md="3" col-sm="6">
+                <div class="tarjeta">
+                    <span class="tarjeta-valor" id="indVigentes">#{panelBean.indicadores.licenciasVigentes}</span>
+                    <span class="tarjeta-rotulo">#{msg['panel.vigentes']}</span>
+                </div>
+            </b:column>
+            <b:column col-md="3" col-sm="6">
+                <div class="tarjeta tarjeta-alerta">
+                    <span class="tarjeta-valor" id="indPorVencer">#{panelBean.indicadores.licenciasPorVencer}</span>
+                    <span class="tarjeta-rotulo">
+                        <h:outputFormat value="#{msg['panel.porVencer']}"><f:param value="#{panelBean.diasCriticos}"/></h:outputFormat>
+                    </span>
+                </div>
+            </b:column>
+            <b:column col-md="3" col-sm="6">
+                <div class="tarjeta">
+                    <span class="tarjeta-valor" id="indRecaudado">
+                        <h:outputText value="#{panelBean.indicadores.recaudadoAnio}">
+                            <f:convertNumber pattern="S/ #,##0.00"/>
+                        </h:outputText>
+                    </span>
+                    <span class="tarjeta-rotulo">
+                        <h:outputFormat value="#{msg['panel.recaudado']}"><f:param value="#{panelBean.anio}"/></h:outputFormat>
+                    </span>
+                </div>
+            </b:column>
+        </b:row>
+
+        <b:panel title="#{msg['panel.accesos']}" collapsible="false">
+            <b:button value="#{msg['panel.irClientes']}" outcome="clientes" look="primary" icon="user"/>
+            <b:button value="#{msg['panel.irLicencias']}" outcome="licencias" look="default" icon="certificate"/>
+            <b:button value="#{msg['panel.irVencimientos']}" outcome="vencimientos" look="warning" icon="time"/>
+        </b:panel>
+    </ui:define>
+</ui:composition>

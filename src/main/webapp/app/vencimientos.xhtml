@@ -1,0 +1,66 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:b="http://bootsfaces.net/ui"
+                template="/WEB-INF/plantillas/principal.xhtml">
+
+    <!-- RF12: el plazo tambien se puede enviar por GET, por ejemplo vencimientos.xhtml?dias=60 -->
+    <ui:define name="metadata">
+        <f:metadata>
+            <f:viewParam name="dias" value="#{vencimientoBean.dias}"/>
+            <f:viewAction action="#{vencimientoBean.consultar}"/>
+        </f:metadata>
+    </ui:define>
+
+    <ui:define name="titulo">#{msg['vencimiento.titulo']}</ui:define>
+
+    <ui:define name="contenido">
+        <h:form id="frmVencimientos">
+            <b:panel collapsible="false">
+                <b:row>
+                    <b:inputText id="dias" type="number" value="#{vencimientoBean.dias}"
+                                 label="#{msg['vencimiento.dias']}" col-md="3" required="true"
+                                 requiredMessage="Ingrese los días." converterMessage="Los días deben ser un número entero."/>
+                    <b:column col-md="3" styleClass="columna-boton">
+                        <b:commandButton id="btnConsultar" value="#{msg['vencimiento.consultar']}"
+                                         action="#{vencimientoBean.consultar}" look="primary" icon="search"
+                                         ajax="true" process="@form" update="@form :mensajes"/>
+                        <!-- RF17: descarga en Excel lo que se esta consultando -->
+                        <b:commandButton id="btnExcel" value="Excel" action="#{vencimientoBean.exportar}"
+                                         ajax="false" look="success" icon="download-alt"/>
+                    </b:column>
+                    <b:column col-md="6" styleClass="atajos">
+                        <h:link value="30 días" outcome="vencimientos"><f:param name="dias" value="30"/></h:link>
+                        <h:link value="60 días" outcome="vencimientos"><f:param name="dias" value="60"/></h:link>
+                        <h:link value="90 días" outcome="vencimientos"><f:param name="dias" value="90"/></h:link>
+                    </b:column>
+                </b:row>
+                <p class="texto-apoyo">#{msg['vencimiento.ayuda']}
+                    Vencidas: <strong id="cntVencidas">#{vencimientoBean.vencidas}</strong> ·
+                    Críticas (#{vencimientoBean.diasCriticos} días o menos): <strong id="cntCriticas">#{vencimientoBean.criticas}</strong>
+                </p>
+            </b:panel>
+
+            <b:panel title="#{msg['vencimiento.titulo']} (#{vencimientoBean.lista.size()})" collapsible="false">
+                <b:dataTable id="tblVencimientos" value="#{vencimientoBean.lista}" var="l" lang="es"
+                             page-length="25" striped="true" responsive="true" order="[[5, 'asc']]">
+                    <b:dataTableColumn label="#" value="#{l.id}"/>
+                    <b:dataTableColumn label="#{msg['cliente.ruc']}" value="#{l.ruc}"/>
+                    <b:dataTableColumn label="#{msg['licencia.cliente']}" value="#{l.razonSocial}"/>
+                    <b:dataTableColumn label="#{msg['cliente.contacto']}" value="#{l.contacto}"/>
+                    <b:dataTableColumn label="#{msg['licencia.producto']}" value="#{l.producto}"/>
+                    <b:dataTableColumn label="#{msg['licencia.fin']}" value="#{l.fechaFin}"/>
+                    <b:dataTableColumn label="#{msg['vencimiento.restantes']}" value="#{l.diasRestantes}"/>
+                    <b:dataTableColumn label="#{msg['licencia.monto']}">
+                        <h:outputText value="#{l.montoContrato}"><f:convertNumber pattern="S/ #,##0.00"/></h:outputText>
+                    </b:dataTableColumn>
+                    <b:dataTableColumn label="#{msg['vencimiento.alerta']}">
+                        <b:label text="#{l.nivelAlerta}"
+                                 severity="#{l.nivelAlerta eq 'VENCIDA' ? 'danger' : l.nivelAlerta eq 'CRITICA' ? 'warning' : 'success'}"/>
+                    </b:dataTableColumn>
+                </b:dataTable>
+            </b:panel>
+        </h:form>
+    </ui:define>
+</ui:composition>

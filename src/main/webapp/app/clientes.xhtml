@@ -1,0 +1,86 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:b="http://bootsfaces.net/ui"
+                template="/WEB-INF/plantillas/principal.xhtml">
+
+    <ui:define name="titulo">#{msg['cliente.titulo']}</ui:define>
+
+    <ui:define name="contenido">
+        <!-- RF05 y RF06: registro de cliente -->
+        <h:form id="frmRegistro">
+            <b:panel title="#{msg['cliente.registrar']}" collapsible="false">
+                <b:row>
+                    <b:inputText id="ruc" value="#{clienteBean.nuevo.ruc}" label="#{msg['cliente.ruc']}"
+                                 col-md="3" required="true" requiredMessage="Ingrese el RUC."
+                                 maxlength="11" placeholder="20xxxxxxxxx"/>
+                    <b:inputText id="razonSocial" value="#{clienteBean.nuevo.razonSocial}"
+                                 label="#{msg['cliente.razonSocial']}" col-md="5" required="true"
+                                 requiredMessage="Ingrese la razón social." maxlength="150"/>
+                    <b:inputText id="contacto" value="#{clienteBean.nuevo.contacto}" label="#{msg['cliente.contacto']}"
+                                 col-md="4" required="true" requiredMessage="Ingrese el contacto." maxlength="80"/>
+                </b:row>
+                <!-- Aqui jQuery muestra si el RUC es valido y si ya existe (ver js/clientes.js) -->
+                <p id="avisoRuc" class="aviso-ruc"></p>
+                <b:row>
+                    <b:inputText id="correo" type="email" value="#{clienteBean.nuevo.correo}"
+                                 label="#{msg['cliente.correo']}" col-md="5" required="true"
+                                 requiredMessage="Ingrese el correo." maxlength="100"/>
+                    <b:inputText id="telefono" value="#{clienteBean.nuevo.telefono}" label="#{msg['cliente.telefono']}"
+                                 col-md="3" maxlength="15"/>
+                    <b:column col-md="4" styleClass="columna-boton">
+                        <b:commandButton id="btnRegistrar" value="#{msg['comun.registrar']}"
+                                         action="#{clienteBean.registrar}" look="primary" icon="floppy-disk"
+                                         ajax="true" process="@form" update="@form :frmClientes :mensajes"/>
+                    </b:column>
+                </b:row>
+            </b:panel>
+        </h:form>
+
+        <h:form id="frmClientes">
+            <!-- RF15: edicion de los datos de contacto -->
+            <b:panel id="pnlEdicion" title="#{msg['cliente.editar']}: #{clienteBean.enEdicion.ruc}"
+                     rendered="#{clienteBean.enEdicion ne null}" look="info" collapsible="false">
+                <p class="texto-apoyo">#{msg['cliente.rucNoEditable']}</p>
+                <b:row>
+                    <b:inputText id="edRazonSocial" value="#{clienteBean.enEdicion.razonSocial}"
+                                 label="#{msg['cliente.razonSocial']}" col-md="5" required="true" maxlength="150"/>
+                    <b:inputText id="edContacto" value="#{clienteBean.enEdicion.contacto}"
+                                 label="#{msg['cliente.contacto']}" col-md="3" required="true" maxlength="80"/>
+                    <b:inputText id="edCorreo" type="email" value="#{clienteBean.enEdicion.correo}"
+                                 label="#{msg['cliente.correo']}" col-md="2" required="true" maxlength="100"/>
+                    <b:inputText id="edTelefono" value="#{clienteBean.enEdicion.telefono}"
+                                 label="#{msg['cliente.telefono']}" col-md="2" maxlength="15"/>
+                </b:row>
+                <b:commandButton id="btnGuardar" value="#{msg['comun.guardar']}" action="#{clienteBean.guardarEdicion}"
+                                 look="primary" ajax="true" process="@form" update="@form :mensajes"/>
+                <b:commandButton id="btnCancelar" value="#{msg['comun.cancelar']}" action="#{clienteBean.cancelarEdicion}"
+                                 ajax="true" process="@this" update="@form" immediate="true"/>
+            </b:panel>
+
+            <!-- RF07: listado (JSF DataTable de BootsFaces) -->
+            <b:panel title="#{msg['cliente.cartera']} (#{clienteBean.lista.size()})" collapsible="false">
+                <b:dataTable id="tblClientes" value="#{clienteBean.lista}" var="c" lang="es"
+                             page-length="10" striped="true" responsive="true">
+                    <b:dataTableColumn label="#" value="#{c.id}"/>
+                    <b:dataTableColumn label="#{msg['cliente.ruc']}" value="#{c.ruc}"/>
+                    <b:dataTableColumn label="#{msg['cliente.razonSocial']}" value="#{c.razonSocial}"/>
+                    <b:dataTableColumn label="#{msg['cliente.contacto']}" value="#{c.contacto}"/>
+                    <b:dataTableColumn label="#{msg['cliente.correo']}" value="#{c.correo}"/>
+                    <b:dataTableColumn label="#{msg['cliente.telefono']}" value="#{c.telefono}"/>
+                    <b:dataTableColumn label="#{msg['cliente.registro']}" value="#{c.fechaRegistro}"/>
+                    <b:dataTableColumn label="#{msg['cliente.estado']}">
+                        <b:label text="#{c.estado}" severity="#{c.estado eq 'ACTIVO' ? 'success' : 'default'}"/>
+                    </b:dataTableColumn>
+                    <b:dataTableColumn label="#{msg['comun.acciones']}" orderable="false" searchable="false">
+                        <b:commandButton value="#{msg['comun.editar']}" action="#{clienteBean.editar(c.id)}"
+                                         size="xs" icon="pencil" ajax="true" process="@this"
+                                         update="@form :mensajes"/>
+                    </b:dataTableColumn>
+                </b:dataTable>
+            </b:panel>
+        </h:form>
+        <h:outputScript library="autodev" name="js/clientes.js" target="body"/>
+    </ui:define>
+</ui:composition>
