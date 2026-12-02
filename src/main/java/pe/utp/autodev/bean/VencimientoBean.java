@@ -4,6 +4,7 @@ import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import java.io.Serializable;
+import java.time.LocalDate;
 import java.util.List;
 import pe.utp.autodev.dto.LicenciaDTO;
 import pe.utp.autodev.dto.NivelAlerta;
@@ -33,6 +34,19 @@ public class VencimientoBean implements Serializable {
         }
         try {
             lista = licenciaFacade.listarVencimientos(dias);
+        } catch (NegocioException ex) {
+            Mensajes.error(ex.getMessage());
+        }
+    }
+
+    /** Boton "Excel": descarga los vencimientos del plazo consultado (RF17). */
+    public void exportar() {
+        if (dias == null) {
+            dias = 30;
+        }
+        try {
+            Descarga.excel(licenciaFacade.exportarVencimientos(dias),
+                    "vencimientos_" + dias + "_dias_" + LocalDate.now() + ".xlsx");
         } catch (NegocioException ex) {
             Mensajes.error(ex.getMessage());
         }
