@@ -140,6 +140,22 @@ class LicenciaFacadeTest {
         verify(licenciaDAO).actualizar(l);
     }
 
+    @Test
+    void exportaLosVencimientosAExcelConUnaFilaPorLicencia() throws Exception {
+        when(licenciaDAO.listarQueVencenHasta(HOY.plusDays(30))).thenReturn(List.of(
+                licencia(HOY.minusDays(3), EstadoLicencia.VENCIDA),
+                licencia(HOY.plusDays(10), EstadoLicencia.VIGENTE)));
+
+        byte[] excel = facade.exportarVencimientos(30);
+
+        try (var libro = new org.apache.poi.xssf.usermodel.XSSFWorkbook(new java.io.ByteArrayInputStream(excel))) {
+            var hoja = libro.getSheetAt(0);
+            assertEquals(5, hoja.getLastRowNum());
+            assertEquals("20512345678", hoja.getRow(4).getCell(1).getStringCellValue());
+            assertEquals("VENCIDA", hoja.getRow(4).getCell(10).getStringCellValue());
+        }
+    }
+
     private static LicenciaDTO licencia(LocalDate fin, EstadoLicencia estado) {
         return new LicenciaDTO(1, "20512345678", "Perez SAC", "Marco", "AutoSire",
                 fin.minusYears(1), fin, new BigDecimal("1200.00"), estado);

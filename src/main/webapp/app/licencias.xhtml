@@ -43,6 +43,9 @@
         <!-- RF11 y RF16: listado y anulacion -->
         <h:form id="frmLicencias">
             <b:panel title="#{msg['licencia.emitidas']} (#{licenciaBean.lista.size()})" collapsible="false">
+                <!-- RF17: descarga un Excel hecho con Apache POI (ajax="false" porque es una descarga) -->
+                <b:commandButton id="btnExcel" value="#{msg['comun.exportarExcel']}" action="#{licenciaBean.exportar}"
+                                 ajax="false" look="success" icon="download-alt" styleClass="boton-excel"/>
                 <b:dataTable id="tblLicencias" value="#{licenciaBean.lista}" var="l" lang="es"
                              page-length="10" striped="true" responsive="true">
                     <b:dataTableColumn label="#" value="#{l.id}"/>

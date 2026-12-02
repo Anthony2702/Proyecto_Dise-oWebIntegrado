@@ -16,7 +16,7 @@ import pe.utp.autodev.excepcion.NegocioException;
 import pe.utp.autodev.fachada.ClienteFacade;
 import pe.utp.autodev.fachada.LicenciaFacade;
 
-/** Managed Bean de la pantalla licencias.xhtml: asignar, listar y anular (RF08 a RF11 y RF16). */
+/** Managed Bean de la pantalla licencias.xhtml: asignar, listar, anular y exportar (RF08 a RF11, RF16 y RF17). */
 @Named
 @ViewScoped
 public class LicenciaBean implements Serializable {
@@ -83,6 +83,11 @@ public class LicenciaBean implements Serializable {
             LOG.error("Error al anular licencia", ex);
             Mensajes.errorInesperado();
         }
+    }
+
+    /** Boton "Exportar a Excel": descarga todas las licencias (RF17). */
+    public void exportar() {
+        Descarga.excel(licenciaFacade.exportarLicencias(), "licencias_" + LocalDate.now() + ".xlsx");
     }
 
     public List<LicenciaDTO> getLista() { return lista; }

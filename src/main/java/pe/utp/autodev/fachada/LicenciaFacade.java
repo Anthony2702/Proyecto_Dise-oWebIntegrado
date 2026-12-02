@@ -3,6 +3,8 @@ package pe.utp.autodev.fachada;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,10 +20,11 @@ import pe.utp.autodev.entidad.EstadoRegistro;
 import pe.utp.autodev.entidad.Licencia;
 import pe.utp.autodev.entidad.Producto;
 import pe.utp.autodev.excepcion.NegocioException;
+import pe.utp.autodev.reporte.ReporteExcel;
 
 /**
  * Fachada de licencias (patron Facade): asignar, listar, ver vencimientos y anular.
- * Cubre RF08 a RF13, RF16 (anular) y RF18 (marcar vencidas).
+ * Cubre RF08 a RF13, RF16 (anular), RF17 (exportar a Excel) y RF18 (marcar vencidas).
  */
 @ApplicationScoped
 public class LicenciaFacade {
@@ -134,6 +137,35 @@ public class LicenciaFacade {
      */
     public int actualizarVencidas() {
         return licenciaDAO.marcarVencidas(LocalDate.now());
+    }
+
+    /** Columnas de los reportes Excel de licencias. */
+    private static final List<String> COLUMNAS_EXCEL = List.of("N°", "RUC", "Cliente", "Contacto", "Producto",
+            "Inicio", "Fin", "Monto", "Estado", "Días restantes", "Alerta");
+
+    /** @return Excel con todas las licencias (RF17) */
+    public byte[] exportarLicencias() {
+        return crearExcel("Licencias emitidas - AUTODEV", listar());
+    }
+
+    /**
+     * @param dias plazo de la consulta (de 0 a 365)
+     * @return Excel con las licencias vencidas y por vencer (RF17)
+     */
+    public byte[] exportarVencimientos(int dias) {
+        return crearExcel("Licencias que vencen en los próximos " + dias + " días - AUTODEV",
+                listarVencimientos(dias));
+    }
+
+    /** Convierte la lista de licencias en filas y arma el Excel con ReporteExcel (Apache POI). */
+    private static byte[] crearExcel(String titulo, List<LicenciaDTO> licencias) {
+        List<List<Object>> filas = new ArrayList<>();
+        for (LicenciaDTO l : licencias) {
+            filas.add(Arrays.asList(l.getId(), l.getRuc(), l.getRazonSocial(), l.getContacto(), l.getProducto(),
+                    l.getFechaInicio(), l.getFechaFin(), l.getMontoContrato(), l.getEstado().name(),
+                    l.getDiasRestantes(), l.getNivelAlerta().name()));
+        }
+        return ReporteExcel.crear(titulo, COLUMNAS_EXCEL, filas);
     }
 
     /** @return dias configurados para considerar una licencia critica */

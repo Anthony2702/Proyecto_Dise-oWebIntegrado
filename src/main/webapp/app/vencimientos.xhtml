@@ -26,6 +26,9 @@
                         <b:commandButton id="btnConsultar" value="#{msg['vencimiento.consultar']}"
                                          action="#{vencimientoBean.consultar}" look="primary" icon="search"
                                          ajax="true" process="@form" update="@form :mensajes"/>
+                        <!-- RF17: descarga en Excel lo que se esta consultando -->
+                        <b:commandButton id="btnExcel" value="Excel" action="#{vencimientoBean.exportar}"
+                                         ajax="false" look="success" icon="download-alt"/>
                     </b:column>
                     <b:column col-md="6" styleClass="atajos">
                         <h:link value="30 días" outcome="vencimientos"><f:param name="dias" value="30"/></h:link>

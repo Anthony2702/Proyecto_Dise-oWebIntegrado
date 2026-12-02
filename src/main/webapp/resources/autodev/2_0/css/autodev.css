@@ -112,3 +112,4 @@ body.fondo-acceso {
 .texto-error { color: var(--rojo); }
 .tabla-scroll { overflow-x: auto; }
 #lstRenovar .list-group-item { font-size: 13px; }
+.boton-excel { margin-bottom: 10px; }
