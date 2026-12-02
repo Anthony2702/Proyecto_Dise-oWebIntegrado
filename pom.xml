@@ -21,6 +21,13 @@
         <!-- Plataforma (Tomcat 10.1 = Servlet 6.0, JSP 3.1, EL 5.0) -->
         <servlet.version>6.0.0</servlet.version>
         <jsp.version>3.1.1</jsp.version>
+        <annotation.version>2.1.1</annotation.version>
+        <jstl.version>3.0.1</jstl.version>
+
+        <!-- Interfaz: Jakarta Faces (Mojarra) + CDI (Weld) + BootsFaces -->
+        <faces.version>4.0.30</faces.version>
+        <weld.version>5.1.7.Final</weld.version>
+        <bootsfaces.version>2.0.1</bootsfaces.version>
 
         <!-- Base de datos -->
         <mysql.version>26.7.0</mysql.version>
@@ -68,6 +75,42 @@
             <artifactId>jakarta.servlet.jsp-api</artifactId>
             <version>${jsp.version}</version>
             <scope>provided</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>jakarta.annotation</groupId>
+            <artifactId>jakarta.annotation-api</artifactId>
+            <version>${annotation.version}</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- JSTL para la pagina JSP de diagnostico (Tomcat no la trae) -->
+        <dependency>
+            <groupId>org.glassfish.web</groupId>
+            <artifactId>jakarta.servlet.jsp.jstl</artifactId>
+            <version>${jstl.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>jakarta.servlet.jsp.jstl</groupId>
+            <artifactId>jakarta.servlet.jsp.jstl-api</artifactId>
+            <version>3.0.2</version>
+        </dependency>
+
+        <!-- ===================== Interfaz (JSF + CDI + BootsFaces) ===================== -->
+        <dependency>
+            <groupId>org.glassfish</groupId>
+            <artifactId>jakarta.faces</artifactId>
+            <version>${faces.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.jboss.weld.servlet</groupId>
+            <artifactId>weld-servlet-shaded</artifactId>
+            <version>${weld.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>net.bootsfaces</groupId>
+            <artifactId>bootsfaces</artifactId>
+            <version>${bootsfaces.version}</version>
         </dependency>
 
         <!-- ===================== Base de datos ===================== -->

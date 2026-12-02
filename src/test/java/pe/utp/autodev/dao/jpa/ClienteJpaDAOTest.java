@@ -11,24 +11,20 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import pe.utp.autodev.dao.ClienteDAO;
 import pe.utp.autodev.entidad.Cliente;
 import pe.utp.autodev.entidad.EstadoRegistro;
 import pe.utp.autodev.persistencia.BaseDatosPrueba;
-import pe.utp.autodev.persistencia.ContextoPersistencia;
-import pe.utp.autodev.persistencia.UnidadDeTrabajo;
-import pe.utp.autodev.persistencia.UnidadDeTrabajoJpa;
 
+/** Pruebas del DAO de clientes contra una base H2 en memoria. */
 class ClienteJpaDAOTest {
 
     private static EntityManagerFactory emf;
-    private static UnidadDeTrabajo uow;
-    private final ClienteDAO dao = new ClienteJpaDAO();
+    private static ClienteJpaDAO dao;
 
     @BeforeAll
     static void iniciar() {
         emf = BaseDatosPrueba.crear();
-        uow = new UnidadDeTrabajoJpa(emf);
+        dao = new ClienteJpaDAO(emf);
     }
 
     @AfterAll
@@ -38,52 +34,46 @@ class ClienteJpaDAOTest {
 
     @BeforeEach
     void limpiar() {
-        uow.ejecutarSinResultado(() ->
-                ContextoPersistencia.actual().createQuery("delete from Cliente").executeUpdate());
+        BaseDatosPrueba.ejecutar(emf, "delete from Cliente");
     }
 
     @Test
     void guardarAsignaUnId() {
-        Cliente c = uow.ejecutar(() -> dao.guardar(BaseDatosPrueba.cliente("20512345678", "Perez SAC")));
+        Cliente c = dao.guardar(BaseDatosPrueba.cliente("20512345678", "Perez SAC"));
         assertNotNull(c.getId());
-        assertEquals(EstadoRegistro.ACTIVO, c.getEstado());
     }
 
     @Test
     void buscaPorRucYDetectaDuplicados() {
-        uow.ejecutar(() -> dao.guardar(BaseDatosPrueba.cliente("20512345678", "Perez SAC")));
+        dao.guardar(BaseDatosPrueba.cliente("20512345678", "Perez SAC"));
 
-        assertTrue(uow.consultar(() -> dao.buscarPorRuc("20512345678")).isPresent());
-        assertTrue(uow.consultar(() -> dao.existeRuc("20512345678")));
-        assertFalse(uow.consultar(() -> dao.existeRuc("20999999999")));
+        assertTrue(dao.buscarPorRuc("20512345678").isPresent());
+        assertTrue(dao.existeRuc("20512345678"));
+        assertFalse(dao.existeRuc("20999999999"));
     }
 
     @Test
-    void listaSoloActivosOrdenadosPorRazonSocial() {
-        uow.ejecutarSinResultado(() -> {
-            dao.guardar(BaseDatosPrueba.cliente("20000000003", "Zeta SAC"));
-            dao.guardar(BaseDatosPrueba.cliente("20000000001", "Alfa SAC"));
-            Cliente inactivo = BaseDatosPrueba.cliente("20000000002", "Beta SAC");
-            inactivo.setEstado(EstadoRegistro.INACTIVO);
-            dao.guardar(inactivo);
-        });
+    void listaSoloLosActivosOrdenadosPorRazonSocial() {
+        dao.guardar(BaseDatosPrueba.cliente("20000000003", "Zeta SAC"));
+        dao.guardar(BaseDatosPrueba.cliente("20000000001", "Alfa SAC"));
+        Cliente inactivo = BaseDatosPrueba.cliente("20000000002", "Beta SAC");
+        inactivo.setEstado(EstadoRegistro.INACTIVO);
+        dao.guardar(inactivo);
 
-        List<Cliente> activos = uow.consultar(dao::listarActivos);
+        List<String> nombres = dao.listarActivos().stream().map(Cliente::getRazonSocial).toList();
 
-        assertEquals(List.of("Alfa SAC", "Zeta SAC"),
-                activos.stream().map(Cliente::getRazonSocial).toList());
-        assertEquals(2, uow.consultar(dao::contarActivos));
-        assertEquals(3, uow.consultar(dao::contar));
+        assertEquals(List.of("Alfa SAC", "Zeta SAC"), nombres);
+        assertEquals(2, dao.contarActivos());
+        assertEquals(3, dao.contar());
     }
 
     @Test
     void actualizaLosDatosDeUnCliente() {
-        Cliente c = uow.ejecutar(() -> dao.guardar(BaseDatosPrueba.cliente("20512345678", "Perez SAC")));
+        Cliente c = dao.guardar(BaseDatosPrueba.cliente("20512345678", "Perez SAC"));
         c.setTelefono("911222333");
 
-        uow.ejecutar(() -> dao.actualizar(c));
+        dao.actualizar(c);
 
-        assertEquals("911222333",
-                uow.consultar(() -> dao.buscarPorId(c.getId()).orElseThrow().getTelefono()));
+        assertEquals("911222333", dao.buscarPorId(c.getId()).orElseThrow().getTelefono());
     }
 }

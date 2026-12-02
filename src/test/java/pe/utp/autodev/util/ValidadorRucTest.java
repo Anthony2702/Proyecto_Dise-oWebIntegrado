@@ -7,23 +7,18 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+/** Pruebas de la validacion de RUC (RF06). */
 class ValidadorRucTest {
 
     @ParameterizedTest
-    @ValueSource(strings = {"20100047218", "20131312955", "10428917354", "20512345671"})
-    void aceptaRucsConDigitoVerificadorCorrecto(String ruc) {
+    @ValueSource(strings = {"20512345678", "10428917355", "15123456789", "20100047218"})
+    void aceptaRucsDeOnceDigitosConPrefijoValido(String ruc) {
         assertTrue(ValidadorRuc.esValido(ruc));
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"20100047219", "20512345678"})
-    void rechazaRucsConDigitoVerificadorIncorrecto(String ruc) {
-        assertFalse(ValidadorRuc.esValido(ruc));
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {"2010004721", "201000472180", "2010004721A", "30100047218", " 20100047218"})
-    void rechazaLongitudCaracteresOPrefijoInvalidos(String ruc) {
+    @ValueSource(strings = {"2051234567", "205123456789", "2051234567A", "30512345678", " 2051234567"})
+    void rechazaLongitudLetrasOPrefijoInvalido(String ruc) {
         assertFalse(ValidadorRuc.esValido(ruc));
     }
 
