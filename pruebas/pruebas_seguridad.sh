@@ -88,7 +88,7 @@ resultado S11 "XSS: el codigo HTML ingresado se muestra escapado" $?
 # S12 Autorizacion: el vendedor no anula ni ve el diagnostico
 login "$TMP/j12" ventas@autodev.pe ventas123
 n=$(curl -s -b "$TMP/j12" "$URL/app/licencias.xhtml" | grep -c '>Anular<')
-c=$(curl -s -b "$TMP/j12" -o /dev/null -w '%{http_code}' "$URL/app/diagnostico.jsp")
+c=$(curl -s -b "$TMP/j12" -o /dev/null -w '%{http_code}' "$URL/app/diagnostico")
 [ "$n" = 0 ] && [ "$c" = 403 ]; resultado S12 "Vendedor sin boton Anular y sin acceso al diagnostico (403)" $?
 
 # S13 Errores sin detalle tecnico
