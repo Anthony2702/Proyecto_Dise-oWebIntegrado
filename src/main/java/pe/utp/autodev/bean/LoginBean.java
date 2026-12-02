@@ -7,6 +7,7 @@ import jakarta.inject.Named;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Optional;
 import pe.utp.autodev.dto.UsuarioSesionDTO;
+import pe.utp.autodev.excepcion.NegocioException;
 import pe.utp.autodev.fachada.AutenticacionFacade;
 
 /** Formulario de acceso al portal (RF01). La clave solo vive durante la peticion. */
@@ -38,8 +39,16 @@ public class LoginBean {
      * @return resultado de navegacion hacia el panel, o null si las credenciales no son validas
      */
     public String ingresar() {
-        Optional<UsuarioSesionDTO> usuario = autenticacion.autenticar(correo, clave);
-        clave = null;
+        Optional<UsuarioSesionDTO> usuario;
+        try {
+            usuario = autenticacion.autenticar(correo, clave);
+        } catch (NegocioException ex) {
+            // Correo bloqueado por demasiados intentos fallidos
+            Mensajes.error(ex.getMessage());
+            return null;
+        } finally {
+            clave = null;
+        }
         if (usuario.isEmpty()) {
             Mensajes.error("Correo o clave incorrectos.");
             return null;
